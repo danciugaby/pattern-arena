@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern Arena</title>
+<meta name="claude:search" content="Site de învățare pentru algoritmii de string matching: șapte lecții interactive (căutarea naivă, automatul finit determinist, funcția prefix, KMP, Rabin–Karp cu hash rulat, distanța Levenshtein, automatul Levenshtein) parcurse pas cu pas, plus trei jocuri de antrenament și un profil cu XP și niveluri. Arată ca o sală de jocuri arcade în tonuri de espresso, cu tabele colorate și cod C++. Seamănă cu un curs interactiv sau un vizualizator de algoritmi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Unbounded:wght@600;700;800&display=swap">
+<style>
+:root{--bg:#120e0b;--bg-2:#18130f;--panel:#201913;--panel-2:#2a2119;--line:#3a2e24;--line-2:#4d3d2f;--text:#f3e8da;--muted:#b09d8a;--dim:#806f60;--accent:#ffb13d;--accent-ink:#1d1307;--steam:#6cd0db;--ok:#7ed492;--bad:#ff7070;--warn:#f3c24f;--legend:#c792ff;--font-display:"Unbounded","Arial Black",system-ui,sans-serif;--font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;--r:10px;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0}
+html{scroll-padding-top:72px}
+body{background:var(--bg);color:var(--text);font:15px/1.55 var(--font-body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(255,177,61,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,177,61,.035) 1px,transparent 1px);background-size:28px 28px}
+#app{position:relative;z-index:1}
+a{color:var(--steam)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--steam);outline-offset:2px}
+code,pre,.mono{font-family:var(--font-mono)}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:-.01em;text-wrap:balance;margin:0}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.rail{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-left));background:rgba(18,14,11,.95);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--text)}
+.logo b{font-family:var(--font-display);font-size:18px;letter-spacing:.02em}
+.logo b span{color:var(--accent)}
+.logo small{font:12px var(--font-mono);color:var(--dim)}
+.rail nav{display:flex;gap:4px;flex-wrap:wrap}
+.rail nav a{color:var(--muted);text-decoration:none;border:1px solid transparent;border-radius:8px;padding:6px 11px}
+.rail nav a[aria-current=page]{color:var(--text);border-color:var(--line-2);background:var(--panel)}
+.rail nav a:hover{color:var(--text)}
+.spacer{flex:1}
+.player{display:flex;align-items:center;gap:10px;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--panel);text-decoration:none;color:var(--text)}
+.player .lvl{width:30px;height:30px;display:grid;place-items:center;font:700 13px var(--font-display);color:var(--accent-ink);background:var(--accent);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.player .who{display:grid;line-height:1.15}
+.player .who b{font-size:13px}
+.player .who small{font-size:12px;color:var(--muted)}
+.xpbar{width:90px;height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:3px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--steam))}
+main{padding:0 max(16px,env(safe-area-inset-left)) 40px;max-width:1480px;margin:0 auto}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:36px;align-items:center;padding:40px 0 28px}
+.eyebrow{font:12px var(--font-mono);color:var(--steam)}
+.hero h1{font-size:clamp(30px,4.6vw,54px);line-height:1.05;margin:12px 0 16px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.lede{font-size:17px;color:var(--muted);max-width:56ch;margin:0 0 22px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:9px;padding:10px 16px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font-weight:600;text-decoration:none;min-height:42px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{background:none}
+.btn.small{padding:6px 11px;font-size:13px;min-height:34px}
+.i{display:inline-grid}.i svg{width:15px;height:15px;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px;max-width:520px}
+.stat{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--bg-2)}
+.stat b{display:block;font:700 22px var(--font-display)}
+.stat span{font-size:13px;color:var(--muted)}
+.arena-demo{border:1px solid var(--line-2);border-radius:14px;background:var(--panel);overflow:hidden;box-shadow:0 24px 60px -20px rgba(0,0,0,.7)}
+.arena-demo .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font:12px var(--font-mono);color:var(--muted)}
+.arena-demo .bar i{width:9px;height:9px;border-radius:50%;background:var(--line-2);display:inline-block}
+.arena-demo .bar .live{margin-left:auto;color:var(--ok)}
+.demo-body{display:grid;grid-template-columns:1.25fr 1fr}
+.demo-grid{padding:14px}
+.demo-code{margin:0;padding:14px;font:12.5px/1.75 var(--font-mono);color:var(--muted);border-left:1px solid var(--line);background:var(--bg-2);white-space:pre;overflow-x:auto}
+.demo-code span{display:block;padding:0 6px;border-radius:4px}
+.demo-code .on{color:var(--text);background:rgba(255,177,61,.16)}
+.demo-hud{display:flex;gap:16px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--line);font:12.5px var(--font-mono);color:var(--muted);min-height:36px}
+.demo-hud b{color:var(--accent);font-weight:600}
+
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:34px 0 14px;flex-wrap:wrap}
+.section-head h2{font-size:22px}
+.section-head p{margin:0;color:var(--muted);font-size:14px;max-width:62ch}
+.track{display:grid;gap:10px}
+.station{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.station .no{font:800 30px/1 var(--font-display);color:var(--line-2)}
+.station .no small{display:block;font:12px var(--font-mono);color:var(--dim);margin-top:8px}
+.station h3{font:600 15px var(--font-body);margin-bottom:10px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:10px}
+.tile{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);transition:border-color .15s,transform .15s;text-decoration:none;color:var(--text)}
+.tile:hover{border-color:var(--accent);transform:translateY(-1px)}
+.tile .ico{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--panel-2);color:var(--accent)}
+.tile .ico svg{width:24px;height:24px}
+.tile .kind{font:12px var(--font-mono);color:var(--steam)}
+.tile .kind.game{color:var(--warn)}
+.tile b{display:block;font-size:15px;margin:2px 0 3px}
+.tile p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.tile .src{display:block;margin-top:6px;font:12px var(--font-mono);color:var(--dim)}
+.tile.featured{grid-column:span 2;background:linear-gradient(135deg,rgba(255,177,61,.10),transparent 60%),var(--panel);border-color:rgba(255,177,61,.35)}
+.tile.gm{border-color:rgba(243,194,79,.3)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:12px var(--font-mono);padding:3px 8px;border-radius:6px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:rgba(126,212,146,.45)}
+.chip.src{color:var(--steam);border-color:rgba(108,208,219,.35)}
+
+.recipe{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.lane{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:6px}
+.lane li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;padding:10px;border-radius:8px;background:var(--bg-2);border:1px solid var(--line);font-size:14px}
+.lane li::before{content:counter(s);width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 12px var(--font-mono)}
+.lane li b{color:var(--text)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.prog{border-collapse:collapse;width:100%;font-size:14px}
+table.prog th,table.prog td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.prog th{font:600 12px var(--font-mono);color:var(--dim);background:var(--bg-2)}
+table.prog td code{font-size:13px;color:var(--accent)}
+table.prog td.r{text-align:right;font-variant-numeric:tabular-nums}
+table.prog tr:last-child td{border-bottom:0}
+table.prog a{color:var(--text);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+
+.ide-head{display:flex;align-items:center;gap:12px;padding:16px 0 12px;flex-wrap:wrap}
+.ide-head h1{font-size:22px}
+.ide{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:12px;align-items:start}
+.col{display:grid;gap:12px}
+.panel{border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.panel>header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.panel>header h2{font:600 12px var(--font-mono);color:var(--muted)}
+.statement{padding:8px 18px 16px;font-size:15px}
+.statement p,.statement li{max-width:70ch}
+.statement h3{font:600 15px var(--font-body);margin:18px 0 4px;color:var(--text)}
+.statement code{background:var(--panel-2);padding:1px 5px;border-radius:4px;font-size:13px}
+.statement pre.formula{background:var(--bg-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--accent);margin:6px 0}
+.statement .note{color:var(--muted);border-left:3px solid var(--accent);padding-left:10px;border-radius:0}
+.statement ul{padding-left:20px}
+.code{margin:0;padding:12px 14px;font:12.5px/1.6 var(--font-mono);background:#16110d;overflow-x:auto;white-space:pre;color:#efe3d3;border-radius:0 0 var(--r) var(--r)}
+.tk-k{color:#ffb13d}.tk-s{color:#8fd9a8}.tk-n{color:#c792ff}.tk-c{color:#7d6c5d;font-style:italic}.tk-t{color:#f39b6d}.tk-a{color:#6cd0db}
+
+.viz{padding:14px 16px 6px}
+.viz .rec{font-size:13.5px;color:var(--accent);margin-bottom:2px;white-space:pre-wrap}
+.viz .note{font-size:13.5px;color:var(--muted);margin-bottom:10px}
+.dpg{display:grid;gap:4px;margin:4px 0 12px;overflow-x:auto;padding-bottom:2px}
+.dpg .h{font:12px var(--font-mono);color:var(--dim);text-align:center;align-self:end;padding:2px 0;white-space:nowrap}
+.dpg .rl{font:12px var(--font-mono);color:var(--muted);display:flex;align-items:center;padding-right:10px;white-space:nowrap}
+.dpg .c{position:relative;height:44px;border:1px solid var(--line-2);border-radius:7px;background:var(--panel-2);display:grid;place-items:center;font:600 15px var(--font-mono);color:var(--text);transition:background .2s,border-color .2s}
+.dpg .c.e{color:var(--dim);font-weight:400;background:var(--bg-2);border-style:dashed}
+.dpg .c.dep{border-color:var(--steam);background:rgba(108,208,219,.15);color:var(--steam);border-style:solid}
+.dpg .c.cur{border-color:var(--accent);background:rgba(255,177,61,.2);color:var(--accent);border-style:solid}
+.dpg .c.path{border-color:var(--ok);background:rgba(126,212,146,.16);color:var(--ok);border-style:solid}
+.dpg .c small{position:absolute;top:3px;left:6px;font:400 12px var(--font-mono);color:var(--dim)}
+.dpg .rl .ls{display:none}
+.dpg .c.na{background:none;border:0}
+.dpg.sub .c{height:58px}.dpg.sub .c span{margin-top:14px}
+.dpg.compact{gap:3px;margin:0}.dpg.compact .c{height:32px;font-size:13px;border-radius:5px}
+.msg{min-height:50px;margin:4px 0 10px;font-size:14.5px;line-height:1.5}
+.okc{color:var(--ok)}.badc{color:var(--bad)}.warnc{color:var(--warn)}
+.guess{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid rgba(255,177,61,.4);border-radius:9px;background:rgba(255,177,61,.06)}
+.guess label{font-size:14px;color:var(--muted)}
+.guess input{width:110px;height:42px;background:var(--bg-2);border:1px solid var(--line-2);border-radius:8px;color:var(--text);font:600 16px var(--font-mono);padding:0 10px}
+.guess .err{color:var(--bad);font-size:13.5px}
+.guess .tries{font-size:12.5px;color:var(--dim);margin-left:auto}
+.vctrl{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.iconbtn{width:38px;height:34px;display:inline-grid;place-items:center;border-radius:7px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text)}
+.iconbtn:hover{border-color:var(--muted)}
+.tog{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);cursor:pointer;min-height:34px}
+.tog input{accent-color:var(--accent);width:17px;height:17px}
+.hud{font:12.5px var(--font-mono);color:var(--muted);margin-left:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;padding:8px 16px 12px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid}
+.lg-cur{background:rgba(255,177,61,.2);border-color:var(--accent)!important}
+.lg-dep{background:rgba(108,208,219,.15);border-color:var(--steam)!important}
+.lg-path{background:rgba(126,212,146,.16);border-color:var(--ok)!important}
+.lg-memo{border-style:dashed!important;border-color:var(--steam)!important;border-radius:50%!important}
+.lg-node{background:var(--panel-2);border-color:var(--line-2)!important;border-radius:50%!important}
+.lg-sel{background:rgba(255,177,61,.2);border-color:var(--accent)!important;border-radius:50%!important}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:7px 11px;font:12.5px var(--font-mono);color:var(--muted);min-height:34px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.fibbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.lbl{font-size:12.5px;color:var(--dim)}
+.tree{display:block;width:100%;height:auto}
+.tree g{cursor:pointer}
+.tree text{font:600 12px var(--font-mono)}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.strip{margin-top:8px}
+.fig{margin:2px 0 12px}
+.chainfig{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.mx{display:grid;justify-items:center;gap:2px;padding:8px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2);min-width:58px}
+.mx b{font:700 14px var(--font-mono)}.mx span{font:12px var(--font-mono);color:var(--muted)}
+.mx.in{border-color:var(--steam);background:rgba(108,208,219,.12)}.mx.in b{color:var(--steam)}
+.cut{width:4px;border-radius:2px;background:var(--accent);margin:0 2px}
+.figcap{font-size:14px;color:var(--muted);margin-top:8px}
+.parenbig{font-size:20px;color:var(--ok);margin-top:10px;overflow-wrap:anywhere}
+.polyfig{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
+.polyfig text{font:600 12px var(--font-mono)}
+
+.game{max-width:980px;margin:0 auto}
+.game-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0 10px}
+.game-head h1{font-size:22px}
+.scorebox{margin-left:auto;display:flex;gap:14px;font:13px var(--font-mono);color:var(--muted)}
+.scorebox b{color:var(--accent);font-size:16px}
+.meta{font-size:13px;color:var(--muted);margin:4px 0 8px}
+.center-card{text-align:center;padding:34px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:grid;gap:12px;justify-items:center}
+.center-card h2{font-size:24px}
+.center-card p{color:var(--muted);max-width:60ch;margin:0}
+.explain{border:1px solid var(--line);border-left:3px solid var(--steam);border-radius:0 var(--r) var(--r) 0;padding:12px 14px;background:var(--bg-2);margin:0 0 12px}
+.xpgain{font:700 15px var(--font-display);color:var(--accent)}
+.gt{font-size:20px;margin:10px 0 4px}
+.match{display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr);gap:10px;margin-top:12px}
+.colm{display:grid;gap:8px;align-content:start}
+.chipbtn{border:1px solid var(--line-2);background:var(--panel);border-radius:9px;padding:10px 12px;text-align:left;font-size:14px;min-height:44px}
+.colm:last-child .chipbtn{font-family:var(--font-mono);font-size:13px}
+.chipbtn:hover{border-color:var(--accent)}
+.chipbtn.sel{border-color:var(--steam);background:rgba(108,208,219,.12)}
+.chipbtn.done{border-color:rgba(126,212,146,.5);background:rgba(126,212,146,.10);cursor:default}
+.chipbtn.miss{animation:shake .32s;border-color:var(--bad)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.profile{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:18px 0 14px}
+.lvlbig{width:86px;height:98px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--accent);color:var(--accent-ink);font:800 34px var(--font-display)}
+.bigbar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:10px 0 6px;max-width:420px}
+.bigbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--steam))}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:60;background:var(--panel-2);border:1px solid var(--line-2);padding:10px 16px;border-radius:10px;font-size:14px}
+
+@media (max-width:1080px){.hero,.ide{grid-template-columns:1fr}.ide>.col:last-child{order:-1}}
+@media (max-width:900px){.recipe{grid-template-columns:1fr}}
+@media (max-width:640px){
+.demo-body{grid-template-columns:1fr}.demo-code{border-left:0;border-top:1px solid var(--line)}
+.station{grid-template-columns:1fr;gap:6px}.tile.featured{grid-column:auto}
+.match{grid-template-columns:1fr}.player .who{display:none}.hud{margin-left:0}
+.logo small,.spacer,.kh{display:none}.player{margin-left:auto}.rail nav{order:3;width:100%}
+.dpg .rl .lf{display:none}.dpg .rl .ls{display:inline}
+.stats3 .stat b{font-size:17px}
+}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0!important;padding:3px 12px!important;padding-inline-start:8.5em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;white-space:normal;color:var(--dim);font:12px var(--font-mono)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}}
+.dfasvg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
+.dfasvg text{font:600 12px var(--font-mono)}
+.subgrid{margin-top:4px}
+.tline{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.tbtn{width:40px;height:54px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2);display:grid;place-items:center;align-content:center;gap:1px;padding:0}
+.tbtn small{font:400 11px var(--font-mono);color:var(--dim)}
+.tbtn b{font:700 17px var(--font-mono)}
+.tbtn:hover{border-color:var(--accent)}
+.tbtn.sel{border-color:var(--accent);background:rgba(255,177,61,.2);color:var(--accent)}
+.tbtn.hit{border-color:var(--ok);background:rgba(126,212,146,.16);color:var(--ok)}
+.tbtn.wrong{border-color:var(--bad);background:rgba(255,112,112,.14);color:var(--bad)}
+.tbtn.miss2{border-color:var(--ok);border-style:dashed;color:var(--ok)}
+.tbtn.occ{box-shadow:inset 0 -3px 0 rgba(126,212,146,.6)}
+.pbig{font:700 22px var(--font-mono);color:var(--steam);letter-spacing:.12em}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="rail">
+  <a class="logo" href="#"><b>Pattern <span>Arena</span></b><small>string matching · cap. 19</small></a>
+  <nav aria-label="Secțiuni">
+    <a href="#" data-nav="traseu">Traseu</a>
+    <a href="#g-celula" data-nav="celula">Ghicește valoarea</a>
+    <a href="#g-aparitii" data-nav="aparitii">Unde apare?</a>
+    <a href="#g-notiuni" data-nav="notiuni">Potrivește</a>
+    <a href="#progres" data-nav="progres">Progres</a>
+  </nav>
+  <span class="spacer"></span>
+  <a class="player" href="#progres" aria-label="Progresul tău"><span class="lvl" id="pl">1</span><span class="who"><b id="pt">Nivel 1 · Începător</b><small id="px">0 XP</small><span class="xpbar"><i id="pb" style="width:0%"></i></span></span></a>
+</header>
+
+<main>
+<section id="v-home">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Capitolul 19 · Programarea algoritmilor</div>
+      <h1>Găsești patternul <em>fără să te întorci</em> în text.</h1>
+      <p class="lede">Căutarea naivă încearcă fiecare aliniere și reia comparațiile de la zero. Aici vezi pas cu pas cum o depășesc celelalte metode din curs: automatul finit și KMP refolosesc ce s-a potrivit deja, Rabin–Karp compară hash-uri, iar distanța și automatul Levenshtein acceptă și potriviri cu câteva greșeli.</p>
+      <div class="cta"><a class="btn primary" href="#l-naiv">Începe cu căutarea naivă</a><a class="btn" href="#g-aparitii">Unde apare?</a></div>
+      <div class="stats">
+        <div class="stat"><b>7</b><span>lecții interactive</span></div>
+        <div class="stat"><b>3</b><span>jocuri de antrenament</span></div>
+        <div class="stat"><b id="hx">0</b><span>XP-ul tău</span></div>
+      </div>
+    </div>
+    <div class="arena-demo" role="img" aria-label="Demonstrație: algoritmul KMP parcurge textul caracter cu caracter, cu linia de cod care rulează">
+      <div class="bar"><i></i><i></i><i></i><span>kmp.cpp · P = ABABAC</span><span class="live">● pas cu pas</span></div>
+      <div class="demo-body"><div class="demo-grid" id="dg"></div><pre class="demo-code" id="dc"></pre></div>
+      <div class="demo-hud" id="dh"></div>
+    </div>
+  </div>
+
+  <div class="section-head"><h2>Traseul capitolului</h2><p>Lecțiile urmează ordinea din curs, cu aceleași exemple. Jocurile generează texte și patternuri noi la fiecare rundă, deci nu se pot învăța pe de rost.</p></div>
+  <div class="track">
+    <div class="station"><div class="no">01<small>ideea</small></div><div><h3>Încerci fiecare aliniere</h3><div class="tiles">
+      <a class="tile featured" href="#l-naiv"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="5" rx="1"/><rect x="7" y="14" width="10" height="5" rx="1"/><path d="M12 10v4"/></svg></span><span><span class="kind">lecție</span><b>Căutarea naivă</b><p>Patternul alunecă peste text, o poziție pe rând. Numeri caracterele potrivite până la prima nepotrivire și vezi de ce, în cel mai rău caz, costul ajunge la O(n·m).</p><span class="src">curs 19.2</span></span><span data-st="naiv"></span></a>
+    </div></div></div>
+    <div class="station"><div class="no">02<small>automate</small></div><div><h3>O singură trecere prin text, cu o tabelă de tranziții</h3><div class="tiles">
+      <a class="tile" href="#l-dfa"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="12" r="3"/><path d="M8 12h8M14 10l2 2-2 2"/><path d="M5 9c0-4 14-4 14 0"/></svg></span><span><span class="kind">lecție</span><b>Automatul finit (DFA)</b><p>Construiești tabela δ(q, c), apoi treci prin text urmând câte o tranziție pe caracter.</p><span class="src">curs 19.3 · exercițiile 8 și 9</span></span><span data-st="dfa"></span></a>
+    </div></div></div>
+    <div class="station"><div class="no">03<small>KMP</small></div><div><h3>Prefixe care sunt și sufixe</h3><div class="tiles">
+      <a class="tile" href="#l-pi"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M8 8v10M16 8v8a2 2 0 0 0 2 2"/></svg></span><span><span class="kind">lecție</span><b>Funcția prefix π</b><p>Cel mai lung prefix propriu al lui P care e și sufix, pentru fiecare poziție.</p><span class="src">curs 19.4–19.5</span></span><span data-st="pi"></span></a>
+      <a class="tile" href="#l-kmp"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/><path d="M14 11l3 2-3 2"/><path d="M6 13h11"/></svg></span><span><span class="kind">lecție</span><b>Căutarea KMP</b><p>La nepotrivire, q coboară prin π în loc să se întoarcă în text.</p><span class="src">curs 19.4–19.5</span></span><span data-st="kmp"></span></a>
+    </div></div></div>
+    <div class="station"><div class="no">04<small>hashing</small></div><div><h3>Compari numere în loc de șiruri</h3><div class="tiles">
+      <a class="tile" href="#l-rk"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/></svg></span><span><span class="kind">lecție</span><b>Rabin–Karp</b><p>Hash-ul ferestrei următoare se obține din cel curent în O(1): scoți un caracter, adaugi altul.</p><span class="src">curs 19.6</span></span><span data-st="rk"></span></a>
+    </div></div></div>
+    <div class="station"><div class="no">05<small>aproximativ</small></div><div><h3>Potriviri cu cel mult k greșeli</h3><div class="tiles">
+      <a class="tile" href="#l-lev"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18M13 13l4 4"/></svg></span><span><span class="kind">lecție</span><b>Distanța Levenshtein</b><p>Inserare, ștergere sau înlocuire: fiecare celulă alege cea mai ieftină.</p><span class="src">curs 19.7 · Listarea Levenshtein</span></span><span data-st="lev"></span></a>
+      <a class="tile" href="#l-levaut"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="17" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="19" cy="17" r="2"/><circle cx="5" cy="7" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="19" cy="7" r="2"/><path d="M7 17h3M14 17h3M7 7h3M14 7h3M5 15V9M6.5 15.5l4-7"/></svg></span><span><span class="kind">lecție</span><b>Automatul Levenshtein</b><p>Stările iᵉ: câte caractere din pattern ai parcurs și cu câte erori.</p><span class="src">curs 19.7 · exemplul fod / food</span></span><span data-st="levaut"></span></a>
+    </div></div></div>
+    <div class="station"><div class="no">06<small>antrenament</small></div><div><h3>Verifică-te</h3><div class="tiles">
+      <a class="tile gm" href="#g-celula"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></span><span><span class="kind game">joc</span><b>Ghicește valoarea</b><p>10 runde pe instanțe aleatoare: π, q din KMP, δ, hash, distanță.</p></span><span data-st="g-celula"></span></a>
+      <a class="tile gm" href="#g-aparitii"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg></span><span><span class="kind game">joc</span><b>Unde apare?</b><p>Marchezi toate pozițiile de start ale patternului, inclusiv suprapunerile.</p></span><span data-st="g-aparitii"></span></a>
+      <a class="tile gm" href="#g-notiuni"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14l4-4M8 12l-2 2a3 3 0 0 0 4 4l2-2M16 12l2-2a3 3 0 0 0-4-4l-2 2"/></svg></span><span><span class="kind game">joc</span><b>Potrivește</b><p>Algoritmul cu ideea lui, cu complexitatea lui și noțiunile cu definițiile.</p></span><span data-st="g-notiuni"></span></a>
+    </div></div></div>
+  </div>
+
+  <div class="section-head"><h2>Patru idei pentru aceeași problemă</h2><p>Cauți toate pozițiile i pentru care T[i … i+m−1] = P[1 … m], unde textul T are lungimea n și patternul P are lungimea m. Diferența dintre metode stă în ce afli despre pattern înainte de căutare.</p></div>
+  <div class="recipe">
+    <ol class="lane">
+      <li><span><b>Naiv:</b> nu pregătești nimic, încerci toate cele n − m + 1 alinieri.</span></li>
+      <li><span><b>DFA:</b> precalculezi o tranziție pentru fiecare stare și fiecare literă.</span></li>
+      <li><span><b>KMP:</b> precalculezi doar <code>π</code>, adică unde te întorci în pattern la o nepotrivire.</span></li>
+      <li><span><b>Rabin–Karp:</b> compari hash-uri și verifici caracterele doar când hash-urile coincid.</span></li>
+      <li><span><b>Levenshtein:</b> accepți și ferestre aflate la cel mult k editări de pattern.</span></li>
+    </ol>
+    <div class="tablewrap"><table class="prog stack">
+      <thead><tr><th>Metodă</th><th>Preprocesare</th><th>Căutare</th><th>De reținut</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Metodă"><a href="#l-naiv">Naiv</a></td><td data-l="Preprocesare">—</td><td data-l="Căutare">O(n·m) în cel mai rău caz</td><td data-l="De reținut">simplu, bun pentru texte scurte</td></tr>
+        <tr><td data-l="Metodă"><a href="#l-dfa">DFA</a></td><td data-l="Preprocesare">O(m·σ)</td><td data-l="Căutare">O(n)</td><td data-l="De reținut">σ = mărimea alfabetului</td></tr>
+        <tr><td data-l="Metodă"><a href="#l-kmp">KMP</a></td><td data-l="Preprocesare">O(m), funcția <code>π</code></td><td data-l="Căutare">O(n)</td><td data-l="De reținut">total O(n + m), nu revine în text</td></tr>
+        <tr><td data-l="Metodă"><a href="#l-rk">Rabin–Karp</a></td><td data-l="Preprocesare">O(m), hash-ul lui P</td><td data-l="Căutare">O(n) în medie</td><td data-l="De reținut">O(n·m) dacă sunt multe coliziuni</td></tr>
+        <tr><td data-l="Metodă"><a href="#l-lev">Levenshtein</a></td><td data-l="Preprocesare">—</td><td data-l="Căutare">O(m·n) cu tabel DP</td><td data-l="De reținut">potrivire aproximativă, cel mult k erori</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <footer class="foot"><span>Exemplele și codul C++ provin din capitolul 19 al cursului „Programarea Algoritmilor”, ediția a doua (2026), licență CC0. Codul pentru automatul finit și pentru automatul Levenshtein e scris separat, pe exemplele din curs.</span><span>Progresul se salvează doar în acest browser.</span></footer>
+</section>
+<section id="v-view" hidden></section>
+</main>
+</div>
+
+<template id="t-naiv">
+<p>Cauți toate aparițiile patternului <code>P</code> (lungime m) în textul <code>T</code> (lungime n). Metoda naivă verifică fiecare aliniere posibilă: pentru fiecare <code>i = 1 … n − m + 1</code> compară caracter cu caracter <code>T[i … i+m−1]</code> cu <code>P[1 … m]</code> și se oprește la prima nepotrivire.</p>
+<h3>Cum citești tabelul</h3>
+<p>Prima linie e textul. Fiecare linie de dedesubt e o aliniere: patternul așezat sub poziția i. Celulele turcoaz s-au potrivit, cea portocalie e prima nepotrivire, iar o linie verde e o apariție completă.</p>
+<h3>Complexitate</h3>
+<pre class="formula">cel mai rău caz:  O(n·m)
+cel mai bun caz:  O(n)</pre>
+<p>Problema e că, după o nepotrivire, metoda uită tot ce a aflat și mută patternul o singură poziție. Pe texte lungi sau pe patternuri cu multe prefixe repetate (de exemplu P = AAAAAB într-un text de A-uri) face aproape m comparații la fiecare aliniere.</p>
+<p class="note">Din curs: în T = ABABACABABA, patternul ABABA apare la pozițiile 1 și 7.</p>
+<h3>De încercat</h3>
+<p>Pornește provocarea și spune, la fiecare aliniere, câte caractere se potrivesc înainte de prima nepotrivire.</p>
+</template>
+
+<template id="t-dfa">
+<p>Construiești un automat finit determinist ale cărui stări spun cât din pattern s-a potrivit deja: starea <code>q</code> înseamnă că ultimele q caractere citite din text sunt exact <code>P[1 … q]</code>. Starea 0 înseamnă că nu s-a potrivit nimic, iar starea m e finală: patternul a fost găsit.</p>
+<h3>Tranziția</h3>
+<pre class="formula">δ(q, c) = cea mai mare lungime k pentru care
+          P[1 … k] este sufix al lui P[1 … q]·c</pre>
+<p>Dacă c e chiar litera următoare din pattern, avansezi în q + 1. Altfel cauți cel mai lung început al patternului care se termină în ce ai citit: de exemplu, la P = AABA, din starea 2 (ai citit AA) un nou A te lasă tot în 2, pentru că ultimele două caractere sunt tot AA.</p>
+<h3>Căutarea</h3>
+<p>Pornești din starea 0 și, pentru fiecare caracter <code>T[i]</code>, urmezi tranziția din tabel. Când ajungi în starea m, raportezi o apariție care începe la i − m + 1. Fiecare caracter costă o singură citire din tabel, deci căutarea e O(n).</p>
+<p>Construcția tabelului are m + 1 linii și σ coloane, unde σ e mărimea alfabetului: O(m·σ) cu ajutorul funcției prefix. Codul de aici compară direct sufixele, ceea ce e mai lent, dar mai ușor de urmărit.</p>
+<p class="note">Exemplul e din exercițiile 8 și 9: DFA pentru P = AABA, simulat pe T = AABAABAAABA. Automatul ajunge în starea finală după caracterele 4, 7 și 11, deci patternul începe la pozițiile 1, 4 și 8.</p>
+</template>
+
+<template id="t-pi">
+<p>Algoritmul naiv reia comparațiile aproape de la zero după fiecare nepotrivire. KMP observă că patternul conține informație despre el însuși: ce prefixe ale lui sunt și sufixe. Informația stă în tabloul <code>π</code>, funcția prefix.</p>
+<h3>Definiția</h3>
+<pre class="formula">π[i] = max { k &lt; i : P[1 … k] = P[i−k+1 … i] }</pre>
+<p>Adică lungimea celui mai lung prefix <b>propriu</b> al lui P care e și sufix al lui <code>P[1 … i]</code>. Pentru ABABA, π[5] = 3, pentru că ABA e și început, și sfârșit.</p>
+<h3>Calculul</h3>
+<p>Ții în k lungimea potrivirii pentru poziția anterioară. Dacă <code>P[k+1] = P[i]</code>, potrivirea crește cu 1. Altfel încerci un prefix mai scurt, <code>k = π[k]</code>, până se potrivește sau k ajunge la 0. Celulele turcoaz arată ce valori din π folosește acest salt înapoi.</p>
+<p>Complexitate: O(m). Fiecare pas crește k cu cel mult 1, iar fiecare salt înapoi îl micșorează, deci sunt cel mult 2m pași în total.</p>
+<p class="note">Din curs: π(ABABACA) = (0, 0, 1, 2, 3, 0, 1).</p>
+</template>
+
+<template id="t-kmp">
+<p>Căutarea KMP parcurge textul o singură dată. Variabila <code>q</code> ține numărul de caractere din pattern potrivite până acum.</p>
+<h3>Pasul</h3>
+<pre class="formula">cât timp q &gt; 0 și P[q+1] ≠ T[i]:  q = π[q]
+dacă P[q+1] = T[i]:                 q = q + 1
+dacă q = m:  apariție la i − m + 1,  q = π[q]</pre>
+<p>La nepotrivire, KMP nu se întoarce în text. Dacă ai potrivit ABABA și urmează o nepotrivire, știi deja că ultimele trei caractere citite sunt ABA (π[5] = 3), așa că reiei cu q = 3, fără să le compari din nou.</p>
+<h3>Cum citești vizualizarea</h3>
+<p>Tabelul arată q după fiecare caracter din text. Desenul de deasupra arată patternul aliniat la poziția i − q + 1: partea verde e ce s-a potrivit până acum.</p>
+<p>Complexitate: O(m) pentru π plus O(n) pentru parcurgere, deci O(n + m) în total.</p>
+<p class="note">Exemplul din curs: P = ABABAC, π = (0, 0, 1, 2, 3, 0), T = ABABABACABAC. La i = 6, q coboară de la 5 la π[5] = 3, iar patternul apare la poziția 3.</p>
+</template>
+
+<template id="t-rk">
+<p>Rabin–Karp transformă fiecare fereastră de lungime m într-un număr și compară numere în loc de șiruri. Doar când hash-ul ferestrei e egal cu hash-ul patternului verifică explicit caracterele, pentru că două șiruri diferite pot avea același hash (o <b>coliziune</b>).</p>
+<h3>Hash polinomial</h3>
+<pre class="formula">h(s₁ … sₘ) = (s₁·B^(m−1) + s₂·B^(m−2) + … + sₘ) mod M</pre>
+<h3>Hash rulat</h3>
+<pre class="formula">h(i+1) = ((h(i) − sᵢ·B^(m−1))·B + sᵢ₊ₘ) mod M</pre>
+<p>Scoți caracterul care iese din fereastră, înmulțești cu baza (toate celelalte urcă o putere) și adaugi caracterul care intră. Fiecare fereastră nouă costă O(1), indiferent de m.</p>
+<p>Complexitate: O(n + m) în medie. Cu multe coliziuni, verificările explicite pot duce costul la O(n·m), dar în practică metoda merge foarte bine și se extinde ușor la căutarea mai multor patternuri deodată.</p>
+<p class="note">Exemplul din curs: T = GACGACGAC, P = ACG, codurile A = 1, C = 2, G = 3, baza B = 5, fără modul (numerele sunt mici). h(ACG) = 1·25 + 2·5 + 3 = 38, iar patternul apare la pozițiile 2 și 5.</p>
+</template>
+
+<template id="t-lev">
+<p>În multe aplicații (corector ortografic, recunoașterea cuvintelor, bioinformatică) nu vrei doar potrivire exactă. <b>Distanța Levenshtein</b> dintre două șiruri e numărul minim de inserări, ștergeri și înlocuiri de caractere care transformă un șir în celălalt.</p>
+<h3>Starea</h3>
+<p><code>D[i][j]</code> = distanța dintre primele i caractere ale șirului de pe linii și primele j caractere ale șirului de pe coloane.</p>
+<h3>Recurența</h3>
+<pre class="formula">D[i][0] = i,   D[0][j] = j
+D[i][j] = min( D[i−1][j] + 1,            ștergere
+               D[i][j−1] + 1,            inserare
+               D[i−1][j−1] + cost )      cost = 0 dacă literele coincid, altfel 1</pre>
+<p>Seamănă cu LCS din capitolul anterior: tot trei vecini (sus, stânga, diagonală), dar aici cauți minimul, iar o literă identică nu costă nimic.</p>
+<h3>Reconstrucția</h3>
+<p>Din colțul dreapta-jos mergi înapoi spre vecinul din care a venit valoarea. Fiecare pas pe diagonală e o potrivire sau o înlocuire, unul în sus e o ștergere, unul la stânga e o inserare.</p>
+<p>Complexitate: O(m·n) timp. Fiecare linie depinde doar de cea anterioară, deci memoria se reduce la O(n) păstrând două linii.</p>
+<p class="note">Din curs: d(COART, CAR) = 2, iar pe linia R se vede că d(COAR, CAR) = 1: pentru potrivire aproximativă cu k = 1, subșirul COAR din text ar fi acceptat.</p>
+</template>
+
+<template id="t-levaut">
+<p>Automatul Levenshtein acceptă toate șirurile aflate la distanță cel mult k de patternul P. Starea <code>iᵉ</code> înseamnă: ai parcurs i caractere din pattern și ai folosit e erori, cu 0 ≤ i ≤ m și 0 ≤ e ≤ k. Stările cu i = m sunt finale.</p>
+<h3>Tranzițiile</h3>
+<ul>
+<li><b>potrivire</b>: iᵉ → (i+1)ᵉ, dacă litera citită e P[i+1];</li>
+<li><b>înlocuire</b>: iᵉ → (i+1)ᵉ⁺¹, cu orice literă citită;</li>
+<li><b>inserare în text</b> (o literă în plus): iᵉ → iᵉ⁺¹, cu orice literă citită;</li>
+<li><b>ștergere din pattern</b> (o literă lipsă): iᵉ → (i+1)ᵉ⁺¹, <b>fără</b> să citești ceva (tranziție ε).</li>
+</ul>
+<p>Automatul e nedeterminist: după fiecare literă pot fi active mai multe stări deodată. Grila arată toate stările active (●); cea portocalie din fiecare coloană are eroarea cea mai mică.</p>
+<h3>Legătura cu programarea dinamică</h3>
+<p>Pe coloana i, cea mai mică eroare activă după ce ai citit j litere este exact <code>D[i][j]</code> din tabelul Levenshtein. De aceea, în practică, automatul se simulează cu o coloană de DP, ca în codul alăturat.</p>
+<p class="note">Exemplul din curs: P = food, k = 2, se citește fod. Lipsește un o, deci automatul face o ștergere (2⁰ → 3¹ fără să citească) și ajunge în starea finală 4¹: distanța e 1 ≤ k, șirul e acceptat.</p>
+</template>
+
+<script type="text/plain" id="code-naiv">#include <iostream>
+#include <string_view>
+#include <vector>
+using namespace std;
+
+vector<int> naiv(string_view T, string_view P) {
+    vector<int> poz;
+    for (size_t i = 0; i + P.size() <= T.size(); ++i)
+        if (T.substr(i, P.size()) == P) poz.push_back(i + 1);
+    return poz;
+}
+
+int main() {
+    for (int p : naiv("ABABACABABA", "ABABA"))
+        cout << p << " ";                        // 1 7
+    cout << "\n";
+}</script>
+
+<script type="text/plain" id="code-dfa">#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+// delta[q][c] = starea în care ajungi dacă, din starea q, citești alfabet[c]
+vector<vector<int>> construieste_dfa(const string& P, const string& alfabet) {
+    int m = P.size();
+    vector<vector<int>> delta(m + 1, vector<int>(alfabet.size()));
+    for (int q = 0; q <= m; ++q)
+        for (size_t c = 0; c < alfabet.size(); ++c) {
+            string s = P.substr(0, q) + alfabet[c];
+            int k = min(m, q + 1);
+            // cel mai lung prefix al lui P care e sufix al lui s
+            while (k > 0 && s.compare(s.size() - k, k, P, 0, k) != 0) --k;
+            delta[q][c] = k;
+        }
+    return delta;
+}
+
+int main() {
+    string P = "AABA", alfabet = "AB", T = "AABAABAAABA";
+    auto delta = construieste_dfa(P, alfabet);
+    int q = 0;
+    for (size_t i = 0; i < T.size(); ++i) {
+        q = delta[q][alfabet.find(T[i])];         // o tranziție pe caracter
+        if (q == (int)P.size())
+            cout << "aparitie la pozitia " << i - P.size() + 2 << "\n";
+    }                                             // 1, 4, 8
+}</script>
+
+<script type="text/plain" id="code-pi">#include <iostream>
+#include <string_view>
+#include <vector>
+using namespace std;
+
+vector<int> prefix_function(string_view P) {      // pi[i] pentru P[0..i]
+    vector<int> pi(P.size(), 0);
+    for (size_t i = 1, k = 0; i < P.size(); ++i) {
+        while (k > 0 && P[k] != P[i]) k = pi[k - 1];
+        if (P[k] == P[i]) ++k;
+        pi[i] = k;
+    }
+    return pi;
+}
+
+int main() {
+    for (int x : prefix_function("ABABACA"))
+        cout << x << " ";                         // 0 0 1 2 3 0 1
+    cout << "\n";
+}</script>
+
+<script type="text/plain" id="code-kmp">#include <iostream>
+#include <string_view>
+#include <vector>
+using namespace std;
+
+vector<int> prefix_function(string_view P) {      // pi[i] pentru P[0..i]
+    vector<int> pi(P.size(), 0);
+    for (size_t i = 1, k = 0; i < P.size(); ++i) {
+        while (k > 0 && P[k] != P[i]) k = pi[k - 1];
+        if (P[k] == P[i]) ++k;
+        pi[i] = k;
+    }
+    return pi;
+}
+
+vector<int> kmp(string_view T, string_view P) {
+    vector<int> pi = prefix_function(P), poz;
+    size_t q = 0;                                 // caractere potrivite
+    for (size_t i = 0; i < T.size(); ++i) {
+        while (q > 0 && P[q] != T[i]) q = pi[q - 1];
+        if (P[q] == T[i]) ++q;
+        if (q == P.size()) {
+            poz.push_back(i - P.size() + 2);      // poziție indexată de la 1
+            q = pi[q - 1];
+        }
+    }
+    return poz;
+}
+
+int main() {
+    for (int p : kmp("ABABABACABAC", "ABABAC"))
+        cout << p << " ";                         // 3
+    cout << "\n";
+}</script>
+
+<script type="text/plain" id="code-rk">#include <cstdint>
+#include <iostream>
+#include <string_view>
+#include <vector>
+using namespace std;
+
+vector<int> rabin_karp(string_view T, string_view P) {
+    const uint64_t B = 256, M = 1'000'000'007;    // bază și modul prim
+    size_t n = T.size(), m = P.size();
+    vector<int> poz;
+    if (m == 0 || m > n) return poz;
+    uint64_t putere = 1, hP = 0, hT = 0;          // putere = B^(m-1) mod M
+    for (size_t i = 0; i + 1 < m; ++i) putere = putere * B % M;
+    for (size_t i = 0; i < m; ++i) {
+        hP = (hP * B + (unsigned char)P[i]) % M;
+        hT = (hT * B + (unsigned char)T[i]) % M;
+    }
+    for (size_t i = 0; ; ++i) {
+        if (hP == hT && T.substr(i, m) == P)      // verificare explicită
+            poz.push_back(i + 1);
+        if (i + m == n) break;
+        // scoatem T[i], adăugăm T[i+m] (+M*... evită valorile negative)
+        hT = (hT + M - (unsigned char)T[i] * putere % M) % M;
+        hT = (hT * B + (unsigned char)T[i + m]) % M;
+    }
+    return poz;
+}
+
+int main() {
+    for (int p : rabin_karp("GACGACGAC", "ACG"))
+        cout << p << " ";                         // 2 5
+    cout << "\n";
+}</script>
+
+<script type="text/plain" id="code-lev">#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+int levenshtein(const string& a, const string& b) {
+    size_t m = a.size(), n = b.size();
+    vector<vector<int>> D(m + 1, vector<int>(n + 1));
+    for (size_t i = 0; i <= m; ++i) D[i][0] = i;   // ștergeri
+    for (size_t j = 0; j <= n; ++j) D[0][j] = j;   // inserări
+    for (size_t i = 1; i <= m; ++i)
+        for (size_t j = 1; j <= n; ++j)
+            D[i][j] = min({D[i - 1][j] + 1,  // ștergere
+                           D[i][j - 1] + 1,  // inserare
+                           D[i - 1][j - 1]   // înlocuire
+                               + (a[i - 1] != b[j - 1])});
+    return D[m][n];
+}
+
+int main() {
+    cout << levenshtein("fod", "food") << " "      // 1
+         << levenshtein("COART", "CAR") << " "     // 2
+         << levenshtein("COAR", "CAR") << "\n";    // 1
+}</script>
+
+<script type="text/plain" id="code-levaut">#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+// Simulează automatul Levenshtein pentru P, cu cel mult k erori.
+// d[i] = cea mai mică eroare e pentru care starea (i, e) e activă;
+// stările active pe coloana i sunt cele cu d[i] <= e <= k.
+int simuleaza(const string& P, const string& S, int k) {
+    int m = P.size();
+    vector<int> d(m + 1);
+    for (int i = 0; i <= m; ++i) d[i] = i;          // 0^0 și tranzițiile ε
+    for (char c : S) {
+        vector<int> nd(m + 1);
+        nd[0] = d[0] + 1;                            // inserare în text
+        for (int i = 1; i <= m; ++i)
+            nd[i] = min({d[i] + 1,                   // inserare: (i,e) -> (i,e+1)
+                         d[i - 1] + (P[i - 1] != c), // potrivire sau înlocuire
+                         nd[i - 1] + 1});            // ștergere (ε)
+        d = nd;
+    }
+    return d[m];                                     // acceptat dacă d[m] <= k
+}
+
+int main() {
+    cout << "fod: " << simuleaza("food", "fod", 2) << "\n";   // 1, acceptat
+    for (string s : {"CHATS", "CHART", "CHAIR", "CHAOS"})     // exercițiul 12, k = 1
+        cout << s << ": " << simuleaza("CHAT", s, 1) << "\n";  // 1 1 2 2
+}</script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fm = x => typeof x === 'number' ? String(x).replace('-', '−') : String(x);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mk = (R, C) => R.map(() => C.map(() => null));
+const parseNum = s => { s = String(s).trim().replace('−', '-'); return /^-?\d+$/.test(s) ? parseInt(s, 10) : null; };
+const rstr = (n, al) => Array.from({ length: n }, () => al[rnd(0, al.length - 1)]).join('');
+const q_ = s => `„${s}”`;
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sv = d => `<span class="i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
+const IC = {
+  play: sv('<path d="M7 4v16l13-8z"/>'), pause: sv('<path d="M8 5v14M16 5v14"/>'),
+  next: sv('<path d="M9 6l6 6-6 6"/>'), prev: sv('<path d="M15 6l-6 6 6 6"/>'),
+  reset: sv('<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/>'), back: sv('<path d="M15 6l-6 6 6 6"/>'),
+  copy: sv('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>')
+};
+
+// ---------- progress ----------
+const KEY = 'pattern-arena-v1';
+let S = { done: {}, games: {}, guess: 0 };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) S = Object.assign(S, s); } catch (e) { }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+const ORDER = ['naiv', 'dfa', 'pi', 'kmp', 'rk', 'lev', 'levaut'];
+const GAMES = [{ id: 'celula', t: 'Ghicește valoarea', max: 100 }, { id: 'aparitii', t: 'Unde apare?', max: 100 }, { id: 'notiuni', t: 'Potrivește', max: 45 }];
+const LEVELS = [0, 50, 130, 230, 340];
+const TITLES = ['Începător', 'Comparator', 'Cunoscător al lui π', 'Maestru al hash-ului', 'Maestru String Matching'];
+const xpOf = () => ORDER.filter(id => S.done[id]).length * 20 + GAMES.reduce((s, g) => s + (S.games[g.id] || 0), 0) + Math.min(S.guess || 0, 60);
+const lvlOf = x => { let l = 0; LEVELS.forEach((t, i) => { if (x >= t) l = i; }); return l; };
+function rail() {
+  const x = xpOf(), l = lvlOf(x), nx = LEVELS[l + 1], cu = LEVELS[l];
+  $('#pl').textContent = l + 1;
+  $('#pt').textContent = `Nivel ${l + 1} · ${TITLES[l]}`;
+  $('#px').textContent = `${x} XP`;
+  $('#pb').style.width = (nx ? Math.round(100 * (x - cu) / (nx - cu)) : 100) + '%';
+  $('#hx').textContent = x;
+  document.querySelectorAll('[data-st]').forEach(el => {
+    const k = el.dataset.st;
+    if (k.startsWith('g-')) { const b = S.games[k.slice(2)]; el.innerHTML = b ? `<span class="chip">record ${b}</span>` : ''; }
+    else el.innerHTML = S.done[k] ? '<span class="chip ok">✓ gata</span>' : '';
+  });
+}
+let toastT = null;
+function toast(msg) {
+  let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2400);
+}
+
+// ---------- algorithms ----------
+function prefixFn(P) {
+  const pi = Array(P.length).fill(0);
+  for (let i = 1, k = 0; i < P.length; i++) { while (k > 0 && P[k] !== P[i]) k = pi[k - 1]; if (P[k] === P[i]) k++; pi[i] = k; }
+  return pi;
+}
+function occ(T, P) { const r = []; for (let i = 0; i + P.length <= T.length; i++) if (T.substr(i, P.length) === P) r.push(i + 1); return r; }
+function deltaOf(P, q, c) { const s = P.slice(0, q) + c; for (let k = Math.min(P.length, q + 1); k > 0; k--) if (s.endsWith(P.slice(0, k))) return k; return 0; }
+function levTable(A, B) {
+  const D = Array.from({ length: A.length + 1 }, (_, i) => Array.from({ length: B.length + 1 }, (_, j) => i === 0 ? j : j === 0 ? i : 0));
+  for (let i = 1; i <= A.length; i++) for (let j = 1; j <= B.length; j++) D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (A[i - 1] !== B[j - 1] ? 1 : 0));
+  return D;
+}
+const list = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' și ' + a[a.length - 1];
+
+// ---------- lesson generators ----------
+// step: { set:[[r,c,v]], cur, dep, path, ask:[r,c]|null, ans:number|undefined, ql, pre, t, ... }
+function genNaive(T, P) {
+  const n = T.length, m = P.length, W = n - m + 1;
+  const rows = ['T'].concat(Array.from({ length: W }, (_, i) => 'i = ' + (i + 1)));
+  const cols = T.split('').map((_, c) => String(c + 1)), init = mk(rows, cols);
+  T.split('').forEach((ch, c) => init[0][c] = ch);
+  const St = [], hits = []; let comps = 0;
+  for (let i = 0; i < W; i++) {
+    const r = i + 1, set = P.split('').map((ch, j) => [r, i + j, ch]);
+    let j = 0; while (j < m && T[i + j] === P[j]) j++;
+    comps += j < m ? j + 1 : m;
+    const dep = [], cur = [], path = [];
+    for (let x = 0; x < j; x++) { dep.push([r, i + x], [0, i + x]); }
+    if (j < m) cur.push([r, i + j], [0, i + j]); else { for (let x = 0; x < m; x++) path.push([r, i + x]); hits.push(i + 1); }
+    St.push({ set, cur, dep, path, ask: null, ans: j, pre: set,
+      ql: `Alinierea i = ${i + 1}: câte caractere se potrivesc înainte de prima nepotrivire? (${m} înseamnă potrivire completă.)`,
+      t: j < m ? `Alinierea i = ${i + 1}: ${j === 0 ? 'nicio potrivire' : j === 1 ? 'un caracter potrivit' : j + ' caractere potrivite'}, apoi T[${i + j + 1}] = ${T[i + j]} ≠ P[${j + 1}] = ${P[j]} → nepotrivire, mutăm patternul cu o poziție. Comparații până acum: ${comps}.`
+        : `Alinierea i = ${i + 1}: toate cele ${m} caractere se potrivesc → MATCH la poziția ${i + 1}. Comparații până acum: ${comps}.` });
+  }
+  const path = []; hits.forEach(h => { for (let x = 0; x < m; x++) path.push([h, h - 1 + x]); });
+  St.push({ set: [], cur: [], dep: [], path, ask: null, t: `Rezultat: ${hits.length ? `patternul apare la ${hits.length === 1 ? 'poziția' : 'pozițiile'} ${list(hits)}` : 'patternul nu apare'}. Total ${comps} comparații de caractere pentru ${W} alinieri; în cel mai rău caz ar fi fost (n − m + 1)·m = ${W * m}.` });
+  return { name: 'Căutare naivă', rec: 'pentru i = 1 … n−m+1: compară T[i+j−1] cu P[j] până la prima nepotrivire', note: `T = ${T}, P = ${P} (n = ${n}, m = ${m})`, rows, cols, init, S: St, cw: 40 };
+}
+
+function dfaSVG(P, o) {
+  const m = P.length, gap = 74, R = 17, Y = 92, X0 = 30, W = X0 * 2 + m * gap;
+  const x = q => X0 + q * gap;
+  let g = `<line x1="4" y1="${Y}" x2="${X0 - R - 2}" y2="${Y}" stroke="#806f60" stroke-width="1.5" marker-end="url(#ah)"/>`;
+  for (let q = 0; q < m; q++) {
+    const hot = o.tr && o.tr.q === q && o.tr.k === q + 1;
+    g += `<line x1="${x(q) + R}" y1="${Y}" x2="${x(q + 1) - R - 3}" y2="${Y}" stroke="${hot ? '#ffb13d' : '#4d3d2f'}" stroke-width="${hot ? 2.5 : 1.5}" marker-end="url(#${hot ? 'aho' : 'ah'})"/><text x="${(x(q) + x(q + 1)) / 2}" y="${Y - 8}" text-anchor="middle" fill="${hot ? '#ffb13d' : '#b09d8a'}">${esc(P[q])}</text>`;
+  }
+  if (o.tr && o.tr.k !== o.tr.q + 1) {
+    const { q, k, c } = o.tr;
+    if (k === q) {
+      g += `<path d="M${x(q) - 9} ${Y - R + 3} C ${x(q) - 26} ${Y - 62}, ${x(q) + 26} ${Y - 62}, ${x(q) + 9} ${Y - R + 2}" fill="none" stroke="#ffb13d" stroke-width="2.2" marker-end="url(#aho)"/><text x="${x(q)}" y="${Y - 56}" text-anchor="middle" fill="#ffb13d">${esc(c)}</text>`;
+    } else {
+      const h = 34 + 12 * Math.abs(q - k), mx = (x(q) + x(k)) / 2;
+      g += `<path d="M${x(q)} ${Y + R} Q ${mx} ${Y + R + h * 1.6} ${x(k) + (k < q ? 5 : -5)} ${Y + R + 2}" fill="none" stroke="#ffb13d" stroke-width="2.2" marker-end="url(#aho)"/><text x="${mx}" y="${Y + R + h * .8 + 14}" text-anchor="middle" fill="#ffb13d">${esc(c)}</text>`;
+    }
+  }
+  for (let q = 0; q <= m; q++) {
+    const act = o.at === q, fin = q === m;
+    g += `<circle cx="${x(q)}" cy="${Y}" r="${R}" fill="${act ? 'rgba(255,177,61,.25)' : '#2a2119'}" stroke="${act ? '#ffb13d' : fin ? '#7ed492' : '#b09d8a'}" stroke-width="1.5"/>`;
+    if (fin) g += `<circle cx="${x(q)}" cy="${Y}" r="${R - 4}" fill="none" stroke="${act ? '#ffb13d' : '#7ed492'}" stroke-width="1.2"/>`;
+    g += `<text x="${x(q)}" y="${Y}" text-anchor="middle" dominant-baseline="central" fill="${act ? '#ffb13d' : '#f3e8da'}">${o.ask === q ? '?' : q}</text>`;
+  }
+  return `<svg class="dfasvg" viewBox="0 0 ${W} 170" role="img" aria-label="Diagrama automatului: stările 0 … ${m} și tranziția discutată"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#806f60"/></marker><marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffb13d"/></marker></defs>${g}</svg>`;
+}
+function genDFA(P, AL, T) {
+  const m = P.length;
+  const rows = Array.from({ length: m + 1 }, (_, q) => `q = ${q} (${q ? P.slice(0, q) : 'ε'})`), short = rows.map((_, q) => 'q = ' + q);
+  const cols = AL.split(''), init = mk(rows, cols), St = [], d = [];
+  for (let q = 0; q <= m; q++) { d.push([]); cols.forEach((c, ci) => {
+    const k = deltaOf(P, q, c); d[q][ci] = k; const s = P.slice(0, q) + c;
+    St.push({ set: [[q, ci, k]], cur: [[q, ci]], dep: [], ask: [q, ci], ans: k, tr: { q, k, c }, ql: `δ(${q}, ${c}): după ${q ? q_(P.slice(0, q)) : 'nimic'} citești ${c}. În ce stare ajungi?`,
+      t: `δ(${q}, ${c}): după ${q ? q_(P.slice(0, q)) : 'nimic'} citim ${c} → ${q_(s)}. ` + (k === q + 1 ? `E litera următoare din pattern, deci avansăm în starea ${k}.` : `Cel mai lung sufix al lui ${q_(s)} care e și prefix al lui P: ${k ? q_(P.slice(0, k)) : 'șirul vid'} → starea ${k}.`) });
+  }); }
+  const states = [0], found = [];
+  St.push({ set: [], cur: [], dep: [], ask: null, sim: { i: -1, states: [0] }, t: `Tabelul e gata. Acum parcurgem T = ${T}, pornind din starea 0.` });
+  let q = 0;
+  for (let i = 0; i < T.length; i++) {
+    const ci = cols.indexOf(T[i]), k = d[q][ci]; states.push(k);
+    if (k === m) found.push(i - m + 2);
+    St.push({ set: [], cur: [[q, ci]], qcur: [[q, ci]], dep: [], ask: null, ans: k, sim: { i, states: states.slice(), from: q }, tr: { q, k, c: T[i] },
+      ql: `Automatul e în starea ${q} și citește T[${i + 1}] = ${T[i]}. În ce stare ajunge?`,
+      t: `T[${i + 1}] = ${T[i]}: δ(${q}, ${T[i]}) = ${k}.` + (k === m ? ` Stare finală → apariție care începe la poziția ${i - m + 2}.` : '') });
+    q = k;
+  }
+  St.push({ set: [], cur: [], dep: [], ask: null, sim: { i: T.length, states, done: true }, t: `Gata: ${found.length ? `automatul a ajuns în starea finală de ${found.length} ${found.length === 1 ? 'dată' : 'ori'}, deci patternul începe la ${found.length === 1 ? 'poziția' : 'pozițiile'} ${list(found)}` : 'automatul n-a ajuns niciodată în starea finală, deci patternul nu apare'}. O singură citire din tabel pe caracter: O(n).` });
+  const fig = o => {
+    const st = o.step; let svg, strip = '';
+    if (st && st.sim) {
+      const sm = st.sim, at = o.pend ? null : sm.states[sm.states.length - 1];
+      svg = dfaSVG(P, { at: o.pend ? sm.from : at, tr: o.pend ? null : st.tr, ask: null });
+      const SP = { rows: ['T[i]', 'stare'], cols: ['0'].concat(T.split('').map((_, c) => String(c + 1))) };
+      const g = [[''].concat(T.split('')), SP.cols.map((_, c) => c < sm.states.length ? sm.states[c] : null)];
+      const curc = o.pend ? [[0, sm.i + 1], [1, sm.i + 1]] : sm.i >= 0 && !sm.done ? [[0, sm.i + 1], [1, sm.i + 1]] : [[1, 0]];
+      const pth = []; g[1].forEach((v, c) => { if (v === m) pth.push([1, c]); });
+      strip = `<div class="subgrid">${gridHTML(SP, g, { cur: sm.done ? [] : curc, path: pth, q: o.pend ? [[1, sm.i + 1]] : null, compact: true })}</div>`;
+    } else svg = dfaSVG(P, st ? { tr: o.pend ? null : st.tr, at: st.tr ? st.tr.q : null } : {});
+    return svg + strip;
+  };
+  return { name: 'DFA', short, rec: 'δ(q, c) = max { k : P[1 … k] e sufix al lui P[1 … q]·c }', note: `P = ${P}, alfabet {${cols.join(', ')}}, T = ${T}`, rows, cols, init, S: St, fig };
+}
+
+function genPi(P) {
+  const m = P.length, rows = ['P[i]', 'π[i]'], cols = P.split('').map((_, i) => 'i=' + (i + 1)), init = mk(rows, cols);
+  P.split('').forEach((c, i) => init[0][i] = c);
+  const pi = Array(m).fill(0), St = [];
+  St.push({ set: [[1, 0, 0]], cur: [[1, 0]], dep: [[0, 0]], ask: null, t: 'π[1] = 0 prin definiție: singurul prefix propriu al unui caracter e șirul vid.' });
+  let k = 0;
+  for (let i = 1; i < m; i++) {
+    const k0 = k, tr = [], dep = [[0, i]];
+    while (k > 0 && P[k] !== P[i]) { tr.push(`P[${k + 1}] = ${P[k]} ≠ P[${i + 1}] = ${P[i]} → k = π[${k}] = ${pi[k - 1]}`); dep.push([1, k - 1]); k = pi[k - 1]; }
+    if (P[k] === P[i]) { tr.push(`P[${k + 1}] = P[${i + 1}] = ${P[i]} → k = ${k + 1}`); dep.push([0, k]); k++; }
+    else { tr.push(`P[1] = ${P[0]} ≠ P[${i + 1}] = ${P[i]} → k rămâne 0`); dep.push([0, 0]); }
+    pi[i] = k;
+    St.push({ set: [[1, i, k]], cur: [[1, i]], dep, ask: [1, i], ans: k,
+      t: `π[${i + 1}], pornim cu k = π[${i}] = ${k0}: ${tr.join('; ')}. Deci π[${i + 1}] = ${k}` + (k ? `: ${q_(P.slice(0, k))} e și început, și sfârșit al lui ${q_(P.slice(0, i + 1))}.` : '.') });
+  }
+  St.push({ set: [], cur: [], dep: [], path: pi.map((_, i) => [1, i]), ask: null, t: `π(${P}) = (${pi.join(', ')}). Calculul a durat O(m): k crește cu cel mult 1 pe pas, iar fiecare salt înapoi îl scade.` });
+  return { name: 'Funcția prefix', rec: 'cât timp k > 0 și P[k+1] ≠ P[i]: k = π[k];  dacă P[k+1] = P[i]: k++;  π[i] = k', note: `P = ${P}`, rows, cols, init, S: St };
+}
+
+function genKMP(T, P) {
+  const n = T.length, m = P.length, pi = prefixFn(P);
+  const rows = ['T[i]', 'q'], cols = T.split('').map((_, i) => 'i=' + (i + 1)), init = mk(rows, cols);
+  T.split('').forEach((c, i) => init[0][i] = c);
+  const St = [], found = []; let q = 0;
+  for (let i = 0; i < n; i++) {
+    const q0 = q, tr = [], dep = [[0, i]]; let kind = 'm';
+    if (i > 0) dep.push([1, i - 1]);
+    while (q > 0 && P[q] !== T[i]) { tr.push(`P[${q + 1}] = ${P[q]} ≠ ${T[i]} → q = π[${q}] = ${pi[q - 1]}`); q = pi[q - 1]; kind = 'fb'; }
+    if (P[q] === T[i]) { tr.push(`P[${q + 1}] = ${T[i]} → q = ${q + 1}`); q++; }
+    else tr.push(`P[1] = ${P[0]} ≠ ${T[i]} → q = 0`);
+    const shown = q, hit = q === m;
+    if (hit) { found.push(i - m + 2); kind = 'f'; }
+    St.push({ set: [[1, i, shown]], cur: [[1, i]], dep, ask: [1, i], ans: shown, kind, al: { i, q: shown }, ql: `q valorează ${q0} înainte de T[${i + 1}] = ${T[i]}. Cât valorează după (înainte de o eventuală resetare la π[m])?`,
+      t: `T[${i + 1}] = ${T[i]}, pornim cu q = ${q0}: ${tr.join('; ')}.` + (hit ? ` q = m = ${m} → MATCH la poziția ${i - m + 2}; continuăm cu q = π[${m}] = ${pi[m - 1]}.` : '') });
+    if (hit) q = pi[m - 1];
+  }
+  const path = []; St.forEach((s, i) => { if (s.kind === 'f') path.push([1, i]); });
+  St.push({ set: [], cur: [], dep: [], path, ask: null, al: null, t: `Rezultat: ${found.length ? `patternul apare la ${found.length === 1 ? 'poziția' : 'pozițiile'} ${list(found)}` : 'patternul nu apare'}. Indicele i n-a dat niciodată înapoi: o singură trecere prin text, O(n).` });
+  const fig = o => {
+    const st = o.step, al = st && st.al;
+    const SP = { rows: ['T', 'P'], cols: cols.map(c => c.slice(2)) };
+    const g = [T.split(''), Array(n).fill(null)], path2 = [], cur = [];
+    let cap = 'Patternul se aliniază sub text; partea verde e ce s-a potrivit până acum.';
+    if (al && !o.pend) {
+      const s = al.i - al.q + 1;
+      for (let j = 0; j < m; j++) if (s + j < n && s + j >= 0) g[1][s + j] = P[j];
+      for (let x = s; x <= al.i; x++) path2.push([1, x], [0, x]);
+      cur.push([0, al.i]);
+      cap = al.q ? `Aliniere la poziția ${s + 1}: s-au potrivit ${al.q} ${al.q === 1 ? 'caracter' : 'caractere'} (P[1 … ${al.q}]).` : `Niciun caracter potrivit; următoarea încercare începe la poziția ${al.i + 2}.`;
+    } else if (o.pend && st) { cur.push([0, st.al.i]); cap = `Cât valorează q după ce citim T[${st.al.i + 1}]?`; }
+    return `${gridHTML(SP, g, { path: path2, cur, compact: true })}<div class="figcap">${esc(cap)}</div>`;
+  };
+  return { name: 'KMP', rec: 'cât timp q > 0 și P[q+1] ≠ T[i]: q = π[q];  dacă P[q+1] = T[i]: q++;  dacă q = m: apariție, q = π[q]', note: `P = ${P}, π = (${pi.join(', ')}), T = ${T}`, rows, cols, init, S: St, fig };
+}
+
+const DNA = { A: 1, C: 2, G: 3, T: 4 };
+function genRK(T, P, B = 5) {
+  const n = T.length, m = P.length, W = n - m + 1, cd = c => DNA[c], pw = B ** (m - 1);
+  const h0 = s => s.split('').reduce((h, c) => h * B + cd(c), 0), hP = h0(P);
+  const rows = ['fereastra', 'hash'], cols = Array.from({ length: W }, (_, i) => 'i=' + (i + 1)), init = mk(rows, cols), St = [], found = [], coll = [];
+  const terms = s => s.split('').map((c, j) => `${cd(c)}·${B ** (m - 1 - j)}`).join(' + ').replace(/·1$/, '');
+  let h = 0;
+  for (let i = 0; i < W; i++) {
+    const win = T.substr(i, m), prev = h;
+    h = i === 0 ? h0(win) : (prev - cd(T[i - 1]) * pw) * B + cd(T[i + m - 1]);
+    let verdict;
+    if (h === hP) { if (win === P) { verdict = ` = h(P) → verificare explicită: ${win} = ${P}, MATCH la poziția ${i + 1}.`; found.push(i + 1); } else { verdict = ` = h(P), dar ${win} ≠ ${P}: coliziune, verificarea o elimină.`; coll.push(i + 1); } }
+    else verdict = ` ≠ ${hP} = h(P), mergem mai departe.`;
+    const how = i === 0 ? `h(${win}) = ${terms(win)} = ${h}` : `hash rulat: (${prev} − ${cd(T[i - 1])}·${pw})·${B} + ${cd(T[i + m - 1])} = ${h}`;
+    St.push({ set: [[0, i, win], [1, i, h]], pre: [[0, i, win]], cur: [[1, i]], dep: i ? [[1, i - 1]] : [], ask: [1, i], ans: h, win: i,
+      ql: i === 0 ? `Calculează hash-ul primei ferestre, ${win}.` : `Din hash-ul ${prev} al ferestrei anterioare: scoți ${T[i - 1]}, adaugi ${T[i + m - 1]}. Cât e hash-ul lui ${win}?`,
+      t: `Fereastra ${i + 1}, ${win}: ${how}${verdict}` });
+  }
+  St.push({ set: [], cur: [], dep: [], path: found.map(i => [1, i - 1]), ask: null, win: null, t: `Rezultat: ${found.length ? `patternul apare la ${found.length === 1 ? 'poziția' : 'pozițiile'} ${list(found)}` : 'patternul nu apare'}${coll.length ? `; coliziuni la ${list(coll)}` : ''}. Am făcut verificări explicite doar unde hash-urile au coincis.` });
+  const fig = o => {
+    const st = o.step, SP = { rows: ['T', 'cod'], cols: T.split('').map((_, i) => String(i + 1)) };
+    const g = [T.split(''), T.split('').map(cd)], cur = [], dep = []; let cap = 'Textul și codurile caracterelor.';
+    if (st && st.win !== null && st.win !== undefined) {
+      const w = st.win; for (let x = w; x < w + m; x++) cur.push([0, x], [1, x]);
+      if (w > 0) dep.push([0, w - 1], [1, w - 1]);
+      cap = w > 0 ? `Fereastra ${w + 1} (portocaliu). Caracterul care iese e turcoaz.` : 'Prima fereastră (portocaliu).';
+    }
+    return `${gridHTML(SP, g, { cur, dep, compact: true })}<div class="figcap">${esc(cap)}</div>`;
+  };
+  return { name: 'Rabin–Karp', rec: `h(i+1) = (h(i) − sᵢ·B^(m−1))·B + sᵢ₊ₘ`, note: `T = ${T}, P = ${P}; codurile A = 1, C = 2, G = 3, T = 4; B = ${B}, B^(m−1) = ${pw}; h(P) = ${terms(P)} = ${hP}`, rows, cols, init, S: St, fig };
+}
+
+function genLev(A, B) {
+  const m = A.length, n = B.length, D = levTable(A, B);
+  const rows = ['ε', ...A], cols = ['ε', ...B], init = mk(rows, cols), St = [], base = [];
+  for (let i = 0; i <= m; i++) base.push([i, 0, i]);
+  for (let j = 1; j <= n; j++) base.push([0, j, j]);
+  St.push({ set: base, cur: base.map(([a, b]) => [a, b]), dep: [], ask: null, t: 'Cazuri de bază: D[i][0] = i (ștergi toate cele i litere) și D[0][j] = j (inserezi toate cele j litere).' });
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    const eq = A[i - 1] === B[j - 1], u = D[i - 1][j] + 1, l = D[i][j - 1] + 1, d = D[i - 1][j - 1] + (eq ? 0 : 1);
+    St.push({ set: [[i, j, D[i][j]]], cur: [[i, j]], dep: [[i - 1, j], [i, j - 1], [i - 1, j - 1]], ask: [i, j], ans: D[i][j],
+      t: `'${A[i - 1]}' ${eq ? '=' : '≠'} '${B[j - 1]}' → D[${i}][${j}] = min(sus ${u - 1} + 1 = ${u}, stânga ${l - 1} + 1 = ${l}, diagonală ${D[i - 1][j - 1]} + ${eq ? 0 : 1} = ${d}) = ${D[i][j]}.` });
+  }
+  const path = [], ops = []; let i = m, j = n;
+  while (i > 0 || j > 0) {
+    path.push([i, j]);
+    if (i > 0 && j > 0 && D[i][j] === D[i - 1][j - 1] + (A[i - 1] === B[j - 1] ? 0 : 1)) { if (A[i - 1] !== B[j - 1]) ops.push(`înlocuiești ${A[i - 1]} cu ${B[j - 1]}`); i--; j--; }
+    else if (i > 0 && D[i][j] === D[i - 1][j] + 1) { ops.push(`ștergi ${A[i - 1]}`); i--; }
+    else { ops.push(`inserezi ${B[j - 1]}`); j--; }
+  }
+  path.push([0, 0]); ops.reverse();
+  St.push({ set: [], cur: [], dep: [], path, ask: null, t: `Distanța Levenshtein(${A}, ${B}) = ${D[m][n]}. Drumul înapoi prin tabel dă operațiile: ${ops.length ? list(ops) : 'niciuna, șirurile sunt egale'}.` });
+  return { name: 'Levenshtein', rec: 'D[i][j] = min(D[i−1][j] + 1, D[i][j−1] + 1, D[i−1][j−1] + [aᵢ ≠ bⱼ])', note: `${A} pe linii, ${B} pe coloane`, rows, cols, init, S: St };
+}
+
+function genLevAut(P, Sx, k) {
+  const m = P.length;
+  const rows = Array.from({ length: k + 1 }, (_, e) => 'e = ' + e), cols = Array.from({ length: m + 1 }, (_, i) => i ? `i=${i} ${P[i - 1]}` : 'i=0'), init = mk(rows, cols), St = [];
+  const snap = d => { const set = [], cur = []; for (let e = 0; e <= k; e++) for (let i = 0; i <= m; i++) { const a = d[i] <= e; set.push([e, i, a ? '●' : null]); if (a && d[i] === e) cur.push([e, i]); } return { set, cur }; };
+  const desc = d => d.map((v, i) => `${i}: ${v <= k ? v : '–'}`).join(', ');
+  let d = Array.from({ length: m + 1 }, (_, i) => i);
+  let s0 = snap(d);
+  St.push({ set: s0.set, cur: s0.cur, dep: [], ask: null, t: `Start în 0⁰. Tranzițiile ε (ștergeri din pattern) activează imediat și stările ${Array.from({ length: Math.min(k, m) }, (_, i) => `${i + 1}${SUP[i + 1]}`).join(', ')}. Cea mai mică eroare pe fiecare coloană i: ${desc(d)}.` });
+  for (let j = 0; j < Sx.length; j++) {
+    const c = Sx[j], nd = Array(m + 1).fill(0); nd[0] = d[0] + 1;
+    for (let i = 1; i <= m; i++) nd[i] = Math.min(d[i] + 1, d[i - 1] + (P[i - 1] !== c ? 1 : 0), nd[i - 1] + 1);
+    const prevD = d; d = nd; const sn = snap(d);
+    const matches = []; for (let i = 1; i <= m; i++) if (P[i - 1] === c && prevD[i - 1] <= k) matches.push(`${i - 1}→${i}`);
+    const st = { set: sn.set, cur: sn.cur, dep: [], ask: null, path: d[m] <= k ? [[d[m], m]] : [],
+      t: `Citim '${c}' (litera ${j + 1}). ${matches.length ? `Tranziții de potrivire pe coloanele ${matches.join(', ')}; ` : 'Nicio tranziție de potrivire; '}restul stărilor vin din înlocuiri, inserări și ε. Cea mai mică eroare pe coloane: ${desc(d)}.` + (d[m] <= k ? ` Starea finală ${m} e activă cu e = ${d[m]}.` : ` Nicio stare finală activă.`) };
+    if (d[m] <= k) { st.ans = d[m]; st.ql = `Ai citit ${q_(Sx.slice(0, j + 1))}. Care e cea mai mică eroare e cu care e activă starea finală i = ${m}?`; }
+    St.push(st);
+  }
+  const acc = d[m] <= k;
+  St.push({ set: [], cur: [], dep: [], path: acc ? [[d[m], m]] : [], ask: null, t: acc ? `Șirul ${q_(Sx)} e acceptat: starea finală ${m}${SUP[d[m]]} e activă, deci distanța Levenshtein față de ${q_(P)} este ${d[m]} ≤ k = ${k}.` : `Șirul ${q_(Sx)} e respins: nicio stare finală nu e activă, distanța față de ${q_(P)} e mai mare decât k = ${k}.` });
+  return { name: 'Automat Levenshtein', rec: 'activă (i, e)  ⇔  D[i][j] ≤ e ≤ k', note: `P = ${P}, k = ${k}, se citește ${q_(Sx)}`, rows, cols, init, S: St };
+}
+
+// ---------- grid ----------
+const stateAt = (P, K, pre) => { const g = P.init.map(r => r.slice()); for (let s = 0; s < K; s++) P.S[s].set.forEach(([r, c, v]) => { g[r][c] = v; }); if (pre) pre.forEach(([r, c, v]) => { g[r][c] = v; }); return g; };
+function gridHTML(P, g, o = {}) {
+  const has = (a, r, c) => !!a && a.some(x => x[0] === r && x[1] === c);
+  const mn = o.compact ? 22 : 34, mx = o.compact ? 46 : (P.cw || 58);
+  let h = `<div class="dpg${o.compact ? ' compact' : ''}" style="grid-template-columns:max-content repeat(${P.cols.length},minmax(${mn}px,${mx}px))"><div></div>`;
+  h += P.cols.map(c => `<div class="h">${esc(c)}</div>`).join('');
+  P.rows.forEach((rl, r) => {
+    h += P.short ? (o.compact ? `<div class="rl">${esc(P.short[r])}</div>` : `<div class="rl"><span class="lf">${esc(rl)}</span><span class="ls">${esc(P.short[r])}</span></div>`) : `<div class="rl">${esc(rl)}</div>`;
+    P.cols.forEach((_, c) => {
+      const v = g[r][c], q = has(o.q, r, c); let cl = 'c';
+      if (has(o.path, r, c)) cl += ' path'; else if (has(o.cur, r, c)) cl += ' cur'; else if (has(o.dep, r, c)) cl += ' dep';
+      if ((v === null || v === undefined) && !q) cl += ' e';
+      h += `<div class="${cl}"><span>${q ? '?' : v === null || v === undefined ? '·' : esc(fm(v))}</span></div>`;
+    });
+  });
+  return h + '</div>';
+}
+const LEGEND = '<div class="legend"><span><i class="lg-cur"></i>pasul curent</span><span><i class="lg-dep"></i>ce folosește pasul</span><span><i class="lg-path"></i>potrivire / rezultat</span></div>';
+const askable = st => !!st && st.ans !== undefined;
+function pendGrid(P, K) {
+  const nx = P.S[K], g = stateAt(P, K, nx.pre);
+  return gridHTML(P, g, { cur: nx.ask ? [nx.ask] : (nx.qcur || []), dep: nx.qdep || (nx.ask ? nx.dep : []), q: nx.ask ? [nx.ask] : null });
+}
+const QDEF = 'Ce valoare are celula cu „?”? Calculeaz-o din celulele turcoaz.';
+
+// ---------- stepper ----------
+function stepper(host, P, o = {}) {
+  let K = 0, timer = null, chal = false, pend = false, ok = 0, tot = 0, pre = '', fired = false;
+  const uid = 'g' + Math.random().toString(36).slice(2, 7);
+  host.innerHTML = `<div class="viz"><div class="rec mono">${esc(P.rec)}</div><div class="note">${esc(P.note)}</div>${P.fig ? '<div class="fig"></div>' : ''}<div class="gb"></div><p class="msg" aria-live="polite"></p>
+    <form class="guess" hidden><label for="${uid}">Răspunsul tău</label><input id="${uid}" type="text" inputmode="numeric" autocomplete="off"><button class="btn primary small" type="submit">Verifică</button><span class="err"></span></form></div>
+    <div class="vctrl"><button class="iconbtn" type="button" data-a="reset" aria-label="De la început">${IC.reset}</button><button class="iconbtn" type="button" data-a="prev" aria-label="Pasul anterior">${IC.prev}</button><button class="btn small primary" type="button" data-a="next">Pasul următor ${IC.next}</button><button class="btn small" type="button" data-a="play">${IC.play} Rulează</button><label class="tog"><input type="checkbox" data-a="chal"> Provocare: ghicește valoarea</label><span class="hud"></span></div>${LEGEND}`;
+  const figEl = $('.fig', host), gb = $('.gb', host), msg = $('.msg', host), form = $('.guess', host), inp = $('input[type=text]', host), err = $('.err', host), hud = $('.hud', host), bPlay = $('[data-a=play]', host), bNext = $('[data-a=next]', host);
+  const len = P.S.length;
+  function draw() {
+    const st = K > 0 ? P.S[K - 1] : null, nx = P.S[K];
+    gb.innerHTML = pend ? pendGrid(P, K) : gridHTML(P, stateAt(P, K), st ? { cur: st.cur, dep: st.dep, path: st.path } : {});
+    if (figEl) figEl.innerHTML = P.fig(pend ? { step: nx, pend: true } : { step: st });
+    if (pend) msg.innerHTML = esc(nx.ql || QDEF);
+    else msg.innerHTML = (pre ? pre + ' ' : '') + esc(st ? st.t : 'Apasă „Pasul următor” și urmărește algoritmul pas cu pas.');
+    form.hidden = !pend;
+    bNext.innerHTML = pend ? 'Arată răspunsul' : `Pasul următor ${IC.next}`;
+    hud.textContent = `pasul ${K} / ${len}` + (tot ? ` · ghicite ${ok}/${tot}` : '');
+    if (K >= len && !fired) { fired = true; o.onDone && o.onDone(); }
+  }
+  function stopPlay() { if (timer) { clearInterval(timer); timer = null; } bPlay.innerHTML = `${IC.play} Rulează`; }
+  function next() {
+    pre = '';
+    if (pend) { const v = P.S[K].ans; pend = false; tot++; K++; pre = `<b class="warnc">Răspuns: ${fm(v)}.</b>`; draw(); return; }
+    if (K >= len) { stopPlay(); return; }
+    if (chal && askable(P.S[K])) { pend = true; stopPlay(); draw(); inp.value = ''; err.textContent = ''; inp.focus({ preventScroll: true }); return; }
+    K++; draw();
+  }
+  function prev() { pre = ''; if (pend) { pend = false; draw(); return; } if (K > 0) { K--; draw(); } }
+  host.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'next') { stopPlay(); next(); }
+    else if (a === 'prev') { stopPlay(); prev(); }
+    else if (a === 'reset') { stopPlay(); pend = false; pre = ''; K = 0; draw(); }
+    else if (a === 'play') {
+      if (timer) { stopPlay(); return; }
+      if (pend) return;
+      if (K >= len) { K = 0; pre = ''; draw(); }
+      timer = setInterval(() => { if (K >= len || pend) { stopPlay(); return; } next(); }, 1100);
+      bPlay.innerHTML = `${IC.pause} Pauză`;
+    }
+  });
+  $('[data-a=chal]', host).addEventListener('change', e => { chal = e.target.checked; if (!chal && pend) { pend = false; } draw(); });
+  inp.addEventListener('input', () => { err.textContent = ''; });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const n = parseNum(inp.value);
+    if (n === null) { err.textContent = 'Scrie un număr întreg.'; return; }
+    const v = P.S[K].ans; tot++;
+    if (n === v) { ok++; pre = '<b class="okc">Corect!</b>'; o.onGuess && o.onGuess(); }
+    else pre = `<b class="badc">Nu chiar: răspunsul corect e ${fm(v)}.</b>`;
+    pend = false; K++; draw();
+    if (K < len && chal) bNext.focus({ preventScroll: true });
+  });
+  draw();
+  return {
+    stop: stopPlay,
+    key: e => { if (e.target.closest('input,textarea')) return; if (e.key === 'ArrowRight') { stopPlay(); next(); } else if (e.key === 'ArrowLeft') { stopPlay(); prev(); } }
+  };
+}
+
+// ---------- code highlight ----------
+function hl(src) {
+  const re = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|('(?:[^'\\\n]|\\.)')|(#[a-z]+[^\n]*)|(\b\d[\d']*\b)|(\b(?:int|char|bool|size_t|uint64_t|unsigned|void|return|if|else|for|while|true|false|const|using|namespace|auto|break)\b)|(\b(?:std|vector|string|string_view|cout|max|min|main|push_back|substr|compare|find)\b)/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const c = m[1] ? 'tk-c' : m[2] || m[3] ? 'tk-s' : m[4] ? 'tk-a' : m[5] ? 'tk-n' : m[6] ? 'tk-k' : 'tk-t';
+    out += `<span class="${c}">${esc(m[0])}</span>`; last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+
+// ---------- lessons ----------
+const LES = {
+  naiv: { t: 'Căutarea naivă', sec: '19.2', gen: () => genNaive('ABABACABABA', 'ABABA') },
+  dfa: { t: 'Automatul finit (DFA)', sec: '19.3', own: true, gen: () => genDFA('AABA', 'AB', 'AABAABAAABA') },
+  pi: { t: 'Funcția prefix π', sec: '19.4–19.5', gen: () => genPi('ABABACA') },
+  kmp: { t: 'Căutarea KMP', sec: '19.4–19.5', gen: () => genKMP('ABABABACABAC', 'ABABAC') },
+  rk: { t: 'Rabin–Karp', sec: '19.6', gen: () => genRK('GACGACGAC', 'ACG') },
+  lev: { t: 'Distanța Levenshtein', sec: '19.7', gen: () => genLev('COART', 'CAR') },
+  levaut: { t: 'Automatul Levenshtein', sec: '19.7', own: true, gen: () => genLevAut('food', 'fod', 2) }
+};
+function complete(id) { if (!S.done[id]) { S.done[id] = 1; save(); rail(); toast('+20 XP · lecție terminată'); } }
+function viewLesson(v, id) {
+  const L = LES[id], i = ORDER.indexOf(id), pv = ORDER[i - 1], nx = ORDER[i + 1];
+  v.innerHTML = `<div class="ide-head"><a class="btn small ghost" href="#">${IC.back} Traseu</a><h1>${esc(L.t)}</h1><span class="chip">lecția ${i + 1} din ${ORDER.length}</span><span class="chip src">curs, secțiunea ${L.sec}</span></div>
+    <div class="ide"><div class="col">
+      <section class="panel"><header><h2>Explicație</h2></header><div class="statement" id="stm"></div></section>
+      <section class="panel"><header><h2>${L.own ? 'Cod C++ (scris pe exemplul din curs)' : 'Cod C++ din curs'}</h2><span class="spacer"></span><button class="btn small" type="button" id="cp">${IC.copy} Copiază</button></header><pre class="code" id="cd"></pre></section>
+    </div><div class="col">
+      <section class="panel"><header><h2>Vizualizare</h2><span class="spacer"></span><span class="mono lbl kh">săgețile ← → navighează pașii</span></header><div id="vz"></div></section>
+      <div class="cta">${pv ? `<a class="btn ghost" href="#l-${pv}">← ${esc(LES[pv].t)}</a>` : ''}${nx ? `<a class="btn primary" href="#l-${nx}">${esc(LES[nx].t)} →</a>` : '<a class="btn primary" href="#g-celula">Treci la joc: ghicește valoarea →</a>'}</div>
+    </div></div>`;
+  $('#stm', v).append($('#t-' + id).content.cloneNode(true));
+  const code = $('#code-' + id).textContent.trim();
+  const cd = $('#cd', v); cd.innerHTML = hl(code);
+  $('#cp', v).addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(code); toast('Cod copiat'); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(cd); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Codul e selectat: apasă Ctrl+C'); }
+  });
+  const sp = stepper($('#vz', v), L.gen(), { onDone: () => complete(id), onGuess: () => { S.guess = (S.guess || 0) + 1; save(); rail(); } });
+  document.addEventListener('keydown', sp.key);
+  cleanups.push(() => { sp.stop(); document.removeEventListener('keydown', sp.key); });
+}
+
+// ---------- random instances ----------
+function plant(T, P, times) { T = T.split(''); for (let t = 0; t < times; t++) { const at = rnd(0, T.length - P.length); for (let j = 0; j < P.length; j++) T[at + j] = P[j]; } return T.join(''); }
+function rndProb() {
+  const k = rnd(0, 5);
+  if (k === 0) { const P = rstr(3, 'AB'); return genNaive(plant(rstr(9, 'AB'), P, 1), P); }
+  if (k === 1) { let P; do { P = 'A' + rstr(6, 'AB'); } while (Math.max(...prefixFn(P)) < 2); return genPi(P); }
+  if (k === 2) { const P = rstr(4, 'AB'); return genKMP(plant(rstr(10, 'AB'), P, 1), P); }
+  if (k === 3) { const P = rstr(4, 'AB'); return genDFA(P, 'AB', plant(rstr(8, 'AB'), P, 1)); }
+  if (k === 4) { const T = rstr(8, 'ACGT'), s = rnd(0, 5); return genRK(T, T.substr(s, 3)); }
+  return genLev(rstr(rnd(4, 5), 'ABCD'), rstr(rnd(3, 4), 'ABCD'));
+}
+
+// ---------- game: guess the value ----------
+function viewCelula(v) {
+  v.innerHTML = `<div class="game"><div class="game-head"><a class="btn small ghost" href="#">${IC.back} Traseu</a><h1>Ghicește valoarea</h1><div class="scorebox"><span>Runda <b class="num" id="gr">–</b></span><span>Puncte <b class="num" id="gs">0</b></span></div></div><div id="gb"></div></div>`;
+  const gb = $('#gb', v), gr = $('#gr', v), gs = $('#gs', v), N = 10; let r = 0, score = 0;
+  const intro = () => {
+    gb.innerHTML = `<div class="center-card"><h2>10 runde, instanțe noi de fiecare dată</h2><p>Primești un algoritm oprit la jumătate: o aliniere naivă, funcția prefix, căutarea KMP, un automat finit, o fereastră Rabin–Karp sau un tabel Levenshtein. Calculezi valoarea cerută: câte caractere se potrivesc, π[i], q, starea următoare, hash-ul sau distanța.</p><p>10 puncte din prima încercare, 5 din a doua.${S.games.celula ? ` Recordul tău: ${S.games.celula}.` : ''}</p><button class="btn primary" type="button" id="go">Începe</button></div>`;
+    $('#go', gb).addEventListener('click', begin);
+  };
+  const begin = () => { r = 0; score = 0; gs.textContent = '0'; round(); };
+  const round = () => {
+    gr.textContent = `${r + 1}/${N}`;
+    const P = rndProb(), idx = P.S.map((s, i) => askable(s) ? i : -1).filter(i => i >= 0 && (P.name !== 'Funcția prefix' || i > 1)), k = idx[rnd(0, idx.length - 1)], st = P.S[k], ans = st.ans;
+    let tries = 0, over = false;
+    gb.innerHTML = `<div class="meta mono">Runda ${r + 1}/${N} · ${esc(P.name)}</div><section class="panel"><div class="viz"><div class="rec mono">${esc(P.rec)}</div><div class="note">${esc(P.note)}</div>${P.fig ? `<div class="fig" id="gf2">${P.fig({ step: st, pend: true })}</div>` : ''}<div id="gg">${pendGrid(P, k)}</div>
+      <p class="msg">${esc(st.ql || QDEF)}</p>
+      <form class="guess" id="gf"><label for="gi">Răspunsul tău</label><input id="gi" type="text" inputmode="numeric" autocomplete="off"><button class="btn primary small" type="submit">Verifică</button><span class="err" id="ge"></span><span class="tries mono" id="gt">2 încercări</span></form><div id="ga"></div></div>${LEGEND}</section>`;
+    const inp = $('#gi', gb); inp.focus({ preventScroll: true });
+    inp.addEventListener('input', () => { $('#ge', gb).textContent = ''; });
+    const finishR = good => {
+      over = true; gs.textContent = score;
+      $('#gg', gb).innerHTML = gridHTML(P, stateAt(P, k + 1), { cur: st.cur, dep: st.dep, path: st.path });
+      if (P.fig) $('#gf2', gb).innerHTML = P.fig({ step: st });
+      $('#gf', gb).hidden = true;
+      $('#ga', gb).innerHTML = `<div class="explain"><b class="${good ? 'okc' : 'badc'}">${good ? 'Corect.' : 'Nu chiar: răspunsul era ' + fm(ans) + '.'}</b> ${esc(st.t)}</div><div class="cta" style="margin-bottom:12px"><button class="btn primary" type="button" id="gn">${r + 1 < N ? 'Runda următoare →' : 'Vezi rezultatul →'}</button></div>`;
+      const nb = $('#gn', gb); nb.focus({ preventScroll: true });
+      nb.addEventListener('click', () => { r++; if (r < N) round(); else finish(); });
+    };
+    $('#gf', gb).addEventListener('submit', e => {
+      e.preventDefault(); if (over) return;
+      const n = parseNum(inp.value);
+      if (n === null) { $('#ge', gb).textContent = 'Scrie un număr întreg.'; return; }
+      if (n === ans) { score += tries === 0 ? 10 : 5; finishR(true); }
+      else { tries++; if (tries >= 2) finishR(false); else { $('#gt', gb).textContent = '1 încercare rămasă'; $('#ge', gb).textContent = `${fm(n)} nu e corect. Mai încearcă o dată.`; inp.select(); } }
+    });
+  };
+  const finish = () => {
+    gr.textContent = '–'; const prev = S.games.celula || 0, rec = score > prev;
+    if (rec) { S.games.celula = score; save(); rail(); }
+    gb.innerHTML = `<div class="center-card"><h2>${score} / ${N * 10} puncte</h2><p>${rec ? `Record nou: +${score - prev} XP.` : `Recordul tău rămâne ${prev}.`}</p><div class="cta"><button class="btn primary" type="button" id="again">Joacă din nou</button><a class="btn" href="#progres">Vezi progresul</a></div></div>`;
+    $('#again', gb).addEventListener('click', begin);
+  };
+  intro();
+}
+
+// ---------- game: where does it occur ----------
+function viewAparitii(v) {
+  v.innerHTML = `<div class="game"><div class="game-head"><a class="btn small ghost" href="#">${IC.back} Traseu</a><h1>Unde apare?</h1><div class="scorebox"><span>Runda <b class="num" id="gr">–</b></span><span>Puncte <b class="num" id="gs">0</b></span></div></div><div id="gb"></div></div>`;
+  const gb = $('#gb', v), gr = $('#gr', v), gs = $('#gs', v), N = 10; let r = 0, score = 0;
+  const intro = () => {
+    gb.innerHTML = `<div class="center-card"><h2>Marchează toate aparițiile</h2><p>Primești un text și un pattern. Apasă pe literele din text unde <b>începe</b> o apariție a patternului, apoi verifică. Atenție la aparițiile care se suprapun: KMP le găsește pe toate, la fel și tu.</p><p>10 puncte pentru o rundă fără greșeală, 5 dacă ai o singură greșeală.${S.games.aparitii ? ` Recordul tău: ${S.games.aparitii}.` : ''}</p><button class="btn primary" type="button" id="go">Începe</button></div>`;
+    $('#go', gb).addEventListener('click', begin);
+  };
+  const begin = () => { r = 0; score = 0; gs.textContent = '0'; round(); };
+  const round = () => {
+    gr.textContent = `${r + 1}/${N}`;
+    const lvl = r < 4 ? 0 : r < 7 ? 1 : 2, AL = lvl === 0 ? 'ABC' : 'AB', m = lvl === 2 ? 4 : 3, n = 16;
+    let P, T, oc;
+    do { oc = null; P = rstr(m, AL); if (lvl === 2 && prefixFn(P)[m - 1] === 0) continue; T = plant(rstr(n, AL), P, rnd(1, 2)); if (lvl > 0 && prefixFn(P)[m - 1] > 0 && Math.random() < .6) { const s = m - prefixFn(P)[m - 1], at = rnd(0, n - m - s); T = T.slice(0, at) + P + P.slice(m - s) + T.slice(at + m + s); T = T.slice(0, n); } oc = occ(T, P); } while (!oc || !oc.length || oc.length > 5);
+    const sel = new Set();
+    gb.innerHTML = `<div class="meta mono">Runda ${r + 1}/${N} · text de ${n} caractere · pattern de ${m}</div><section class="panel"><div class="viz"><div class="note">Patternul</div><div class="pbig">${esc(P)}</div><div class="tline" id="tl">${T.split('').map((c, i) => `<button class="tbtn" type="button" data-i="${i}" aria-pressed="false" aria-label="poziția ${i + 1}, litera ${c}"><small>${i + 1}</small><b>${c}</b></button>`).join('')}</div><p class="msg" id="gm">Apasă pe pozițiile unde începe ${esc(P)}. Ai marcat 0 poziții.</p><div class="cta" id="gc"><button class="btn primary" type="button" id="chk">Verifică</button></div><div id="ga"></div></div></section>`;
+    const tl = $('#tl', gb);
+    tl.addEventListener('click', e => {
+      const b = e.target.closest('.tbtn'); if (!b || tl.dataset.over) return;
+      const i = +b.dataset.i; if (sel.has(i)) sel.delete(i); else sel.add(i);
+      b.classList.toggle('sel', sel.has(i)); b.setAttribute('aria-pressed', sel.has(i));
+      $('#gm', gb).textContent = `Apasă pe pozițiile unde începe ${P}. Ai marcat ${sel.size} ${sel.size === 1 ? 'poziție' : 'poziții'}.`;
+    });
+    $('#chk', gb).addEventListener('click', () => {
+      tl.dataset.over = 1;
+      const truth = new Set(oc.map(x => x - 1)); let wrong = 0, missed = 0;
+      tl.querySelectorAll('.tbtn').forEach(b => {
+        const i = +b.dataset.i; b.classList.remove('sel');
+        if (truth.has(i) && sel.has(i)) b.classList.add('hit');
+        else if (sel.has(i)) { b.classList.add('wrong'); wrong++; }
+        else if (truth.has(i)) { b.classList.add('miss2'); missed++; }
+        oc.forEach(s => { if (i >= s - 1 && i < s - 1 + m && !truth.has(i)) b.classList.add('occ'); });
+      });
+      const errs = wrong + missed, pts = errs === 0 ? 10 : errs === 1 ? 5 : 0; score += pts; gs.textContent = score;
+      const pi = prefixFn(P), over = oc.some((s, j) => j && s - oc[j - 1] < m);
+      $('#gc', gb).hidden = true;
+      $('#gm', gb).innerHTML = errs === 0 ? '<b class="okc">Perfect.</b>' : `<b class="badc">${wrong ? `${wrong} ${wrong === 1 ? 'poziție greșită' : 'poziții greșite'} (roșu)` : ''}${wrong && missed ? ', ' : ''}${missed ? `${missed} ${missed === 1 ? 'apariție ratată' : 'apariții ratate'} (verde punctat)` : ''}.</b>`;
+      $('#ga', gb).innerHTML = `<div class="explain">${esc(P)} apare la ${oc.length === 1 ? 'poziția' : 'pozițiile'} ${list(oc)}.${over ? ` Unele apariții se suprapun: π(${P}) = (${pi.join(', ')}), iar π[${m}] = ${pi[m - 1]} spune că ${pi[m - 1] === 1 ? 'ultima literă a unei apariții poate' : `ultimele ${pi[m - 1]} litere ale unei apariții pot`} fi începutul următoarei.` : ''}</div><div class="cta" style="margin-bottom:12px"><span class="xpgain">+${pts}</span><button class="btn primary" type="button" id="gn">${r + 1 < N ? 'Runda următoare →' : 'Vezi rezultatul →'}</button></div>`;
+      const nb = $('#gn', gb); nb.focus({ preventScroll: true });
+      nb.addEventListener('click', () => { r++; if (r < N) round(); else finish(); });
+    });
+  };
+  const finish = () => {
+    gr.textContent = '–'; const prev = S.games.aparitii || 0, rec = score > prev;
+    if (rec) { S.games.aparitii = score; save(); rail(); }
+    gb.innerHTML = `<div class="center-card"><h2>${score} / ${N * 10} puncte</h2><p>${rec ? `Record nou: +${score - prev} XP.` : `Recordul tău rămâne ${prev}.`}</p><div class="cta"><button class="btn primary" type="button" id="again">Joacă din nou</button><a class="btn" href="#progres">Vezi progresul</a></div></div>`;
+    $('#again', gb).addEventListener('click', begin);
+  };
+  intro();
+}
+
+// ---------- game: match ----------
+const MATCH = [
+  { t: 'Algoritmul și ideea lui', p: 'Alege un algoritm din stânga, apoi ideea lui din dreapta.', pairs: [
+    ['Naiv', 'Încearcă fiecare aliniere și compară caracter cu caracter'],
+    ['KMP', 'La nepotrivire, coboară prin π și nu se întoarce în text'],
+    ['Rabin–Karp', 'Compară hash-uri și verifică explicit doar când coincid'],
+    ['DFA', 'O singură tranziție pe caracter, dintr-un tabel δ(q, c) precalculat'],
+    ['Automat Levenshtein', 'Stări (i, e): poziția în pattern și erorile folosite']] },
+  { t: 'Complexități', p: 'Potrivește fiecare metodă cu costul ei.', pairs: [
+    ['Naiv, cel mai rău caz', 'O(n·m)'],
+    ['KMP, în total', 'O(n + m)'],
+    ['Rabin–Karp', 'O(n + m) în medie, O(n·m) cu multe coliziuni'],
+    ['Funcția prefix', 'O(m)'],
+    ['Construcția DFA', 'O(m·σ), σ = mărimea alfabetului'],
+    ['Distanța Levenshtein', 'O(m·n) timp, O(n) memorie cu două linii']] },
+  { t: 'Noțiuni', p: 'Potrivește fiecare noțiune cu definiția ei.', pairs: [
+    ['π[i]', 'Cel mai lung prefix propriu al lui P care e și sufix al lui P[1 … i]'],
+    ['Hash rulat', 'Hash-ul ferestrei următoare, obținut în O(1) din cel curent'],
+    ['Coliziune', 'Două șiruri diferite cu același hash'],
+    ['Stare finală', 'Starea m: tot patternul a fost potrivit'],
+    ['Tranziție ε', 'Ștergere din pattern, fără să citești vreun caracter din text'],
+    ['Distanța Levenshtein', 'Numărul minim de inserări, ștergeri și înlocuiri']] }
+];
+function viewNotiuni(v) {
+  v.innerHTML = `<div class="game"><div class="game-head"><a class="btn small ghost" href="#">${IC.back} Traseu</a><h1>Potrivește</h1><div class="scorebox"><span>Puncte <b class="num" id="gs">0</b></span></div></div><div id="gb"></div></div>`;
+  const gb = $('#gb', v), gs = $('#gs', v); let ri = 0, total = 0;
+  const begin = () => { ri = 0; total = 0; gs.textContent = '0'; round(); };
+  const round = () => {
+    const R = MATCH[ri]; let mis = 0, sel = null, matched = 0;
+    gb.innerHTML = `<div class="meta mono">Runda ${ri + 1}/${MATCH.length} · <span id="mis">0 greșeli</span> · 15 puncte, minus 3 pentru fiecare greșeală</div><h2 class="gt">${esc(R.t)}</h2><p class="muted" style="margin:0">${esc(R.p)}</p><div class="match"><div class="colm" id="cl"></div><div class="colm" id="cr"></div></div><div id="after"></div>`;
+    const cl = $('#cl', gb), cr = $('#cr', gb);
+    cl.innerHTML = shuffle(R.pairs.map((p, i) => [p[0], i])).map(([t, i]) => `<button class="chipbtn" type="button" data-i="${i}">${esc(t)}</button>`).join('');
+    cr.innerHTML = shuffle(R.pairs.map((p, i) => [p[1], i])).map(([t, i]) => `<button class="chipbtn" type="button" data-i="${i}">${esc(t)}</button>`).join('');
+    cl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.classList.contains('done')) return; cl.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = b; });
+    cr.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || b.classList.contains('done')) return;
+      if (!sel) { toast('Alege întâi un element din stânga'); return; }
+      if (b.dataset.i === sel.dataset.i) { b.classList.add('done'); sel.classList.remove('sel'); sel.classList.add('done'); sel = null; matched++; if (matched === R.pairs.length) done(); }
+      else { mis++; $('#mis', gb).textContent = `${mis} ${mis === 1 ? 'greșeală' : 'greșeli'}`; b.classList.remove('miss'); void b.offsetWidth; b.classList.add('miss'); }
+    });
+    const done = () => {
+      const pts = Math.max(3, 15 - 3 * mis); total += pts; gs.textContent = total;
+      $('#after', gb).innerHTML = `<div class="cta" style="margin-top:14px"><span class="xpgain">+${pts}</span><button class="btn primary" type="button" id="nx">${ri + 1 < MATCH.length ? 'Runda următoare →' : 'Vezi rezultatul →'}</button></div>`;
+      $('#nx', gb).addEventListener('click', () => { ri++; if (ri < MATCH.length) round(); else finish(); });
+    };
+  };
+  const finish = () => {
+    const prev = S.games.notiuni || 0, rec = total > prev;
+    if (rec) { S.games.notiuni = total; save(); rail(); }
+    gb.innerHTML = `<div class="center-card"><h2>${total} / ${MATCH.length * 15} puncte</h2><p>${rec ? `Record nou: +${total - prev} XP.` : `Recordul tău rămâne ${prev}.`}</p><div class="cta"><button class="btn primary" type="button" id="again">Joacă din nou</button><a class="btn" href="#progres">Vezi progresul</a></div></div>`;
+    $('#again', gb).addEventListener('click', begin);
+  };
+  begin();
+}
+
+// ---------- progress ----------
+function viewProgres(v) {
+  const x = xpOf(), l = lvlOf(x), nx = LEVELS[l + 1], cu = LEVELS[l], pct = nx ? Math.round(100 * (x - cu) / (nx - cu)) : 100;
+  const rows = ORDER.map(id => `<tr><td data-l="Activitate"><a href="#l-${id}">${esc(LES[id].t)}</a></td><td data-l="Tip">lecție</td><td data-l="Stare">${S.done[id] ? '<span class="okc">terminată</span>' : '—'}</td><td class="r" data-l="XP">${S.done[id] ? 20 : 0}</td></tr>`)
+    .concat(GAMES.map(g => `<tr><td data-l="Activitate"><a href="#g-${g.id}">${g.t}</a></td><td data-l="Tip">joc</td><td data-l="Stare">${S.games[g.id] ? `record ${S.games[g.id]} / ${g.max}` : '—'}</td><td class="r" data-l="XP">${S.games[g.id] || 0}</td></tr>`))
+    .concat([`<tr><td data-l="Activitate">Valori ghicite în lecții</td><td data-l="Tip">provocare</td><td data-l="Stare">${S.guess || 0}</td><td class="r" data-l="XP">${Math.min(S.guess || 0, 60)}</td></tr>`]).join('');
+  v.innerHTML = `<div class="profile"><div class="lvlbig">${l + 1}</div><div><h1 style="font-size:24px">Nivel ${l + 1}: ${TITLES[l]}</h1><div class="bigbar"><i style="width:${pct}%"></i></div><div class="num muted" style="font-size:13.5px">${nx ? `${x} XP · încă ${nx - x} XP până la nivelul ${l + 2}` : `${x} XP · nivel maxim`}</div></div></div>
+    <div class="tablewrap"><table class="prog stack"><thead><tr><th>Activitate</th><th>Tip</th><th>Stare</th><th style="text-align:right">XP</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted" style="font-size:14px">XP-ul se adună așa: 20 pentru fiecare lecție terminată (parcursă până la ultimul pas), recordul din fiecare joc și 1 XP pentru fiecare valoare ghicită în modul provocare, până la 60.</p>
+    <div class="cta"><button class="btn small ghost" type="button" id="rs">Șterge progresul</button><span id="rc" hidden style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="warnc">Ștergi tot progresul din acest browser?</span><button class="btn small" type="button" id="ry">Șterge</button><button class="btn small ghost" type="button" id="rn">Renunță</button></span></div>`;
+  $('#rs', v).addEventListener('click', () => { $('#rs', v).hidden = true; $('#rc', v).hidden = false; });
+  $('#rn', v).addEventListener('click', () => { $('#rs', v).hidden = false; $('#rc', v).hidden = true; });
+  $('#ry', v).addEventListener('click', () => { S = { done: {}, games: {}, guess: 0 }; save(); rail(); viewProgres(v); toast('Progres șters'); });
+}
+
+// ---------- hero demo ----------
+const DEMO_CODE = ['for (i = 0; i < n; ++i) {', '  while (q > 0 && P[q] != T[i])', '    q = pi[q - 1];', '  if (P[q] == T[i]) ++q;', '  if (q == m) {', '    raporteaza(i - m + 2);', '    q = pi[q - 1];', '  }', '}'];
+const demoP = genKMP('ABABABACABAC', 'ABABAC');
+const DEMO_G = Object.assign({}, demoP, { cols: demoP.cols.map(c => c.slice(2)) });
+let demoK = 0, demoT = null;
+function demoDraw() {
+  const len = demoP.S.length, K = Math.min(demoK, len), st = K > 0 ? demoP.S[K - 1] : null;
+  $('#dg').innerHTML = gridHTML(DEMO_G, stateAt(demoP, K), st ? { cur: st.cur, dep: st.dep, path: st.path, compact: true } : { compact: true }) + (st && st.al ? demoP.fig({ step: st }).replace(/<div class="figcap">.*<\/div>$/, '') : '');
+  let on = [];
+  if (st && st.kind) { on = [0, 3]; if (st.kind === 'fb') on = [0, 1, 2, 3]; if (st.kind === 'f') on = [0, 3, 4, 5, 6]; }
+  $('#dc').innerHTML = DEMO_CODE.map((l, i) => `<span class="${on.includes(i) ? 'on' : ''}">${esc(l)}</span>`).join('');
+  $('#dh').innerHTML = !st ? '<span>q = <b>0</b>, nimic potrivit</span>' : st.path ? '<span>apariție la poziția <b>3</b></span><span>o singură trecere prin text</span>' : `<span>i = <b>${st.al.i + 1}</b></span><span>T[i] = <b>${'ABABABACABAC'[st.al.i]}</b></span><span>q = <b>${st.ans}</b></span>${st.kind === 'fb' ? '<span>salt prin <b>π</b></span>' : ''}`;
+}
+function startDemo() {
+  stopDemo();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { demoK = demoP.S.length; demoDraw(); return; }
+  demoDraw();
+  demoT = setInterval(() => { demoK = (demoK + 1) % (demoP.S.length + 3); demoDraw(); }, 950);
+}
+function stopDemo() { if (demoT) { clearInterval(demoT); demoT = null; } }
+
+// ---------- routing ----------
+let cleanups = [];
+function route() {
+  cleanups.forEach(f => f()); cleanups = [];
+  const h = location.hash.slice(1), home = $('#v-home'), view = $('#v-view');
+  let nav = 'traseu';
+  if (!h) { home.hidden = false; view.hidden = true; view.innerHTML = ''; startDemo(); }
+  else {
+    stopDemo(); home.hidden = true; view.hidden = false; view.innerHTML = '';
+    if (h.startsWith('l-') && LES[h.slice(2)]) viewLesson(view, h.slice(2));
+    else if (h === 'g-celula') { nav = 'celula'; viewCelula(view); }
+    else if (h === 'g-aparitii') { nav = 'aparitii'; viewAparitii(view); }
+    else if (h === 'g-notiuni') { nav = 'notiuni'; viewNotiuni(view); }
+    else if (h === 'progres') { nav = 'progres'; viewProgres(view); }
+    else { home.hidden = false; view.hidden = true; startDemo(); }
+  }
+  document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+rail();
+route();
+}
+</script>
+</body>
+</html>
